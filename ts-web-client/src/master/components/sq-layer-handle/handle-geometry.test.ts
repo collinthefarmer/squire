@@ -70,28 +70,38 @@ describe("handleRect", () => {
 });
 
 describe("snapToGrid", () => {
-    // 400×200 image → centre offset 200×100 from the top-left.
+    // 400×200 image. At scale 1 the visible corners are the natural box
+    // corners: top-left, +400 in x, +200 in y.
     const DIMS = { width: 400, height: 200 };
 
-    test("lands the visual centre on the nearest grid node", () => {
-        // Top-left 810,410 → centre 1010,510 → nearest 120-node 960,480
-        // → top-left back off by natural/2.
-        expect(snapToGrid({ x: 810, y: 410 }, DIMS, 120)).toEqual({ x: 760, y: 380 });
+    test("lands the nearest corner on the nearest grid node", () => {
+        // Top-left 810,410 → corners 810/410, 1210/410, 810/610, 1210/610.
+        // The bottom-right corner is closest to a node (1200,600), 10px off
+        // each way, so the whole box slides by (-10,-10).
+        expect(snapToGrid({ x: 810, y: 410 }, DIMS, 120, 1)).toEqual({ x: 800, y: 400 });
     });
 
-    test("a centre already on a node is left where it is", () => {
-        // Centre 960,480 is a node; top-left 760,380 stays put.
-        expect(snapToGrid({ x: 760, y: 380 }, DIMS, 120)).toEqual({ x: 760, y: 380 });
+    test("a corner already on a node is left where it is", () => {
+        // Top-left 800,400 → bottom-right corner 1200,600 is a node already.
+        expect(snapToGrid({ x: 800, y: 400 }, DIMS, 120, 1)).toEqual({ x: 800, y: 400 });
     });
 
-    test("rounds up past the half-cell boundary", () => {
-        // Centre 1020,540 is a half-cell over — snaps to 1080,600.
-        expect(snapToGrid({ x: 820, y: 440 }, DIMS, 120)).toEqual({ x: 880, y: 500 });
+    test("the closest corner wins, not the centre", () => {
+        // Top-left 700,340 → top-left corner 700,340 snaps to 720,360 (20px
+        // each way); no other corner is nearer, so the box slides by (20,20).
+        expect(snapToGrid({ x: 700, y: 340 }, DIMS, 120, 1)).toEqual({ x: 720, y: 360 });
     });
 
-    test("returns integer coordinates for odd natural sizes", () => {
+    test("uses the scaled box, so the visible corner aligns at any zoom", () => {
+        // scale 0.5 → half-extents 100×50, corners 910/460, 1110/460,
+        // 910/560, 1110/560. Top-right (1110,460) is closest to (1080,480),
+        // 30px in x and 20px in y, so the box slides by (-30,+20).
+        expect(snapToGrid({ x: 810, y: 410 }, DIMS, 120, 0.5)).toEqual({ x: 780, y: 430 });
+    });
+
+    test("returns integer coordinates for odd natural sizes and scales", () => {
         const odd = { width: 401, height: 201 };
-        const snapped = snapToGrid({ x: 800, y: 400 }, odd, 120);
+        const snapped = snapToGrid({ x: 800, y: 400 }, odd, 120, 0.5);
         expect(Number.isInteger(snapped.x)).toBe(true);
         expect(Number.isInteger(snapped.y)).toBe(true);
     });

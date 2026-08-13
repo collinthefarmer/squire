@@ -48,6 +48,8 @@ export type GrabConfig = {
     scaleThreshold?: number;
     /** Rotation in radians required to claim (default: 0.1). */
     rotationThreshold?: number;
+    /** Availability guard, re-evaluated at claim time. Declines if false. */
+    when?: () => boolean;
 };
 
 const DEFAULT_THRESHOLD = 10;
@@ -169,6 +171,6 @@ export function grab(config?: GrabConfig): Recognizer<GrabEvent> {
                 },
             );
         },
-        { absorbs: true },
+        { absorbs: true, when: config?.when },
     );
 }

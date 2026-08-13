@@ -23,8 +23,10 @@ const SETTLE = 40;
  * pull that clears the settle distance latches; short of it, the drawer
  * falls back. A tap toggles.
  *
- * The control rows are placeholders for now — the layout and motion are
- * real, the sliders and toggle are not yet wired to the settings service.
+ * The Grid row is live — `sq-grid-button` reads and writes the settings
+ * service, tapping to toggle snapping and pinching to size the cells. The
+ * Rotation row is still a placeholder; its layout and motion are real, the
+ * control is not yet wired.
  */
 export class SqSettingsPanel extends BaseComponent {
     private _open = false;
@@ -60,7 +62,10 @@ export class SqSettingsPanel extends BaseComponent {
                 </header>
 
                 <section class="group" aria-label="Snapping">
-                    ${this.row("Snapping")} ${this.row("Grid size")}
+                    <div class="row">
+                        <span class="label">Grid</span>
+                        <sq-grid-button></sq-grid-button>
+                    </div>
                     ${this.row("Rotation")}
                 </section>
             </div>

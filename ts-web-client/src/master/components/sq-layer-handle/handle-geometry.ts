@@ -60,12 +60,16 @@ function nearest(value: number, size: number): number {
 }
 
 /**
- * Snap a layer's top-left so its visual *centre* lands on the nearest
- * grid node. The centre is `position + naturalSize/2` — independent of
- * both scale and rotation, since the renderer transforms about it — so
- * we snap the centre and derive the top-left back from it. That makes
- * snapping stable while a grab simultaneously scales or rotates: only
- * placement quantises, never size or angle.
+ * Snap a layer's placement so that whichever of its four visible corners
+ * is nearest a grid node lands exactly on that node. The whole box is
+ * translated by the smallest correction any corner needs — so the layer
+ * keeps its size and only slides into alignment, and the corner that was
+ * already closest to the grid is the one that clicks home.
+ *
+ * Corners are the *scaled* box corners (`centre ± naturalSize*scale/2`),
+ * so the visible edge aligns at any zoom. They stay axis-aligned, though:
+ * rotation is deliberately left out, matching the renderer's centre-based
+ * transform, so a grab that simultaneously rotates never fights the snap.
  *
  * Returns integer display coordinates, matching the wire's contract.
  */
@@ -73,13 +77,37 @@ export function snapToGrid(
     topLeft: { x: number; y: number },
     naturalSize: { width: number; height: number },
     size: number,
+    scale: number,
 ): { x: number; y: number } {
-    const cx = nearest(topLeft.x + naturalSize.width / 2, size);
-    const cy = nearest(topLeft.y + naturalSize.height / 2, size);
+    const cx = topLeft.x + naturalSize.width / 2;
+    const cy = topLeft.y + naturalSize.height / 2;
+    const hx = (naturalSize.width * scale) / 2;
+    const hy = (naturalSize.height * scale) / 2;
+
+    const corners = [
+        { x: cx - hx, y: cy - hy },
+        { x: cx + hx, y: cy - hy },
+        { x: cx - hx, y: cy + hy },
+        { x: cx + hx, y: cy + hy },
+    ];
+
+    let move = { dx: 0, dy: 0 };
+    let shortest = Infinity;
+
+    for (const corner of corners) {
+        const dx = nearest(corner.x, size) - corner.x;
+        const dy = nearest(corner.y, size) - corner.y;
+        const distance = Math.hypot(dx, dy);
+
+        if (distance < shortest) {
+            shortest = distance;
+            move = { dx, dy };
+        }
+    }
 
     return {
-        x: Math.round(cx - naturalSize.width / 2),
-        y: Math.round(cy - naturalSize.height / 2),
+        x: Math.round(topLeft.x + move.dx),
+        y: Math.round(topLeft.y + move.dy),
     };
 }
 

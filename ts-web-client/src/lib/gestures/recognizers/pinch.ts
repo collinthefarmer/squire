@@ -26,6 +26,8 @@ export type PinchEvent = {
 export type PinchConfig = {
     /** Scale change from 1.0 required to claim (default: 0.05). */
     threshold?: number;
+    /** Availability guard, re-evaluated at claim time. Declines if false. */
+    when?: () => boolean;
 };
 
 const DEFAULT_PINCH_THRESHOLD = 0.05;
@@ -67,7 +69,7 @@ export function pinch(config?: PinchConfig): Recognizer<PinchEvent> {
                 }),
             },
         );
-    });
+    }, { when: config?.when });
 }
 
 type PinchMetrics = {

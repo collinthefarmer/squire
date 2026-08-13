@@ -84,6 +84,14 @@ export type RecognizerDescriptor<M, T> = {
 export type RecognizerOptions = {
     /** Grow the set with pointers absorbed while active (default false). */
     absorbs?: boolean;
+    /**
+     * Availability guard, re-evaluated at the instant the recognizer would
+     * claim. Returning false declines the claim, so the gesture stays bound
+     * but yields the pointer sequence to any competitor — the switch a
+     * component flips to make a gesture contextually (un)available without
+     * unbinding it. Default: always available.
+     */
+    when?: () => boolean;
 };
 
 /**
@@ -110,6 +118,7 @@ export function defineRecognizer<M, T>(
     options?: RecognizerOptions,
 ): Recognizer<T> {
     const absorbs = options?.absorbs ?? false;
+    const when = options?.when;
 
     return {
         name,
@@ -125,7 +134,7 @@ export function defineRecognizer<M, T>(
                 return of<Recognition<T>>({ claimed: false });
             }
 
-            return raceDecision(descriptor, ended$);
+            return raceDecision(descriptor, ended$, when);
         },
     };
 }
@@ -227,6 +236,7 @@ function endsBelow(
 function raceDecision<M, T>(
     descriptor: RecognizerDescriptor<M, T>,
     ended$: Observable<PointerEnd>,
+    when?: () => boolean,
 ): Observable<Recognition<T>> {
     const { decide, toEvent, toEnd } = descriptor;
 
@@ -241,6 +251,11 @@ function raceDecision<M, T>(
             const decision = decide(m);
             if (decision === null) return null;
             if (decision === false) return { claimed: false };
+
+            // The claim is the moment the guard applies: a recognizer that
+            // would otherwise claim declines when it reads false, yielding
+            // to any competitor still in the running.
+            if (when && !when()) return { claimed: false };
 
             return {
                 claimed: true,

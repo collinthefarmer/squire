@@ -35,6 +35,8 @@ export type LongPressConfig = {
     duration?: number;
     /** Maximum movement in px before rejection (default: 10). */
     threshold?: number;
+    /** Availability guard, re-evaluated at claim time. Declines if false. */
+    when?: () => boolean;
 };
 
 const DEFAULT_DURATION = 350;
@@ -93,5 +95,5 @@ export function longPress(config?: LongPressConfig): Recognizer<LongPressEvent> 
                 timestamp: m.timestamp,
             }),
         });
-    });
+    }, { when: config?.when });
 }

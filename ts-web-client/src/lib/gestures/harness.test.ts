@@ -149,4 +149,47 @@ describe("recognizer harness", () => {
             expect(completed).toBe(true);
         });
     });
+
+    describe("availability guard (when)", () => {
+        test("declines a claim it would otherwise make when the guard is false", () => {
+            const p = fakePointer(1, { x: 0, y: 0 });
+            const seen: Recognition<TapEvent>[] = [];
+            tap({ when: () => false }).recognize([p.stream]).subscribe((r) => seen.push(r));
+
+            p.lift(); // a clean, still tap — would claim but for the guard
+
+            expect(seen).toHaveLength(1);
+            expect(seen[0]!.claimed).toBe(false);
+        });
+
+        test("allows the claim when the guard is true", () => {
+            const p = fakePointer(1, { x: 0, y: 0 });
+            const seen: Recognition<TapEvent>[] = [];
+            tap({ when: () => true }).recognize([p.stream]).subscribe((r) => seen.push(r));
+
+            p.lift();
+
+            expect(seen[0]!.claimed).toBe(true);
+        });
+
+        test("reads the guard at claim time — even for a recognizer with no guard of its own", () => {
+            // pinch never checked `when` itself; it inherits the guard from
+            // the harness. Flipping the flag after binding but before the
+            // gesture completes proves it's read at the claim, not captured
+            // when the recognizer was constructed.
+            let available = true;
+            const p1 = fakePointer(1, { x: 0, y: 0 });
+            const p2 = fakePointer(2, { x: 100, y: 0 });
+            const seen: Recognition<PinchEvent>[] = [];
+            pinch({ when: () => available })
+                .recognize([p1.stream, p2.stream])
+                .subscribe((r) => seen.push(r));
+
+            available = false;
+            p1.moveTo(-30, 0); // crosses the pinch threshold, but the guard now declines
+
+            expect(seen).toHaveLength(1);
+            expect(seen[0]!.claimed).toBe(false);
+        });
+    });
 });

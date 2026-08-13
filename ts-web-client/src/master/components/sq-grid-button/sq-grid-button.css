@@ -1,0 +1,137 @@
+/* The host fills the row's control slot; the frame within reserves the
+   resting footprint while the button floats over it (see .frame). */
+:host {
+    display: inline-flex;
+}
+
+/* Reserved slot. The spacer holds the resting footprint in normal flow;
+   the button is positioned absolutely over it. So when the affordance
+   swells the button past its box, that growth is out of flow and never
+   reflows the document — the slot the spacer reserves doesn't move. */
+.frame {
+    position: relative;
+    display: inline-flex;
+}
+
+/* The shared box of spacer and button — identical metrics, so the button
+   overlays the spacer exactly at rest. */
+.face {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.12));
+    border-radius: 8px;
+    font: inherit;
+}
+
+/* Reserves space; never seen. */
+.spacer {
+    visibility: hidden;
+}
+
+/* A compact toggle chip: grid glyph beside the current cell size. Off by
+   default, it lifts to an accent when snapping is on. Pinch feedback (a
+   dashed marquee) comes from the adopted GESTURE_STYLES. */
+.btn {
+    /* Centred on the frame in both states via a constant translate, so
+       only scale animates on activation — the swell grows from the centre
+       rather than sliding out of a corner. At rest it fills the frame
+       (100%), overlaying the spacer. */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    transform-origin: center;
+    transform: translate(-50%, -50%) scale(1);
+
+    background: var(--control-bg, rgba(255, 255, 255, 0.04));
+    color: var(--panel-muted, rgba(255, 255, 255, 0.6));
+
+    cursor: pointer;
+    touch-action: none; /* the recognizers own the pointer sequence */
+    -webkit-user-select: none;
+    user-select: none;
+
+    /* Transform is eased so the affordance swell grows smoothly. */
+    transition: color 120ms ease, border-color 120ms ease, background 120ms ease,
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Affording: leave the slot behind and swell into a square pinch pad,
+   centred on the reserved slot and floating out of flow (the button is
+   already absolute, so the growth never reflows the row). Releasing the
+   resting inset lets the box size to its content, then aspect-ratio
+   squares it and scale grows it; the centre stays put, so only the size
+   changes. The dashed ring is the live pinch's own mark, breathing
+   outward to read as "spread me". */
+.btn[data-affordance-active] {
+    /* Size to content and square it; the constant translate keeps it
+       centred, so only scale grows. */
+    width: auto;
+    height: auto;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) scale(1.4);
+    z-index: 40;
+
+    outline: 2px dashed var(--accent, #8fc7ff);
+    outline-offset: 5px;
+    animation: grid-affordance-breathe 1.4s ease-in-out infinite;
+}
+
+@keyframes grid-affordance-breathe {
+    0%, 100% { outline-offset: 5px; }
+    50% { outline-offset: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn[data-affordance-active] {
+        animation: none;
+    }
+}
+
+.btn:hover {
+    color: var(--panel-fg, rgba(255, 255, 255, 0.85));
+    border-color: var(--panel-border-strong, rgba(255, 255, 255, 0.22));
+}
+
+.btn.on {
+    color: var(--accent, #8fc7ff);
+    border-color: var(--accent-border, rgba(143, 199, 255, 0.5));
+    background: var(--accent-wash, rgba(143, 199, 255, 0.1));
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--tab-focus, #3b9eff);
+    outline-offset: 2px;
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.size {
+    min-width: 3ch;
+    text-align: right;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums; /* the digits don't jitter as they change */
+}
+
+/* Off, the size is inert context, not a live value — dim it. */
+.btn:not(.on) .size {
+    opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn {
+        transition: none;
+    }
+}

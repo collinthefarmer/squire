@@ -34,7 +34,7 @@ export type DragConfig = {
     threshold?: number;
     /** Expected movement direction. Rejects if movement doesn't align. */
     direction?: Point;
-    /** Guard predicate evaluated at threshold. Rejects if false. */
+    /** Availability guard, re-evaluated at claim time. Declines if false. */
     when?: () => boolean;
 };
 
@@ -60,11 +60,7 @@ export function drag(config?: DragConfig): Recognizer<DragEvent> {
                 decide(m) {
                     if (magnitude(m.delta) < threshold) return null;
 
-                    if (
-                        (config?.direction &&
-                            !matchesDirection(m.delta, config.direction)) ||
-                        (config?.when && !config.when())
-                    ) {
+                    if (config?.direction && !matchesDirection(m.delta, config.direction)) {
                         return false;
                     }
 
@@ -88,7 +84,7 @@ export function drag(config?: DragConfig): Recognizer<DragEvent> {
                 }),
             },
         );
-    });
+    }, { when: config?.when });
 }
 
 type DragMetrics = {

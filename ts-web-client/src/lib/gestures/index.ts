@@ -6,6 +6,10 @@ export { gestures } from "./coordination";
 // Directive
 export { onGesture } from "./directive";
 
+// Contextual-gesture affordance — detection only; the control styles the
+// `data-affordance-active` state itself.
+export { onAffordance, AFFORDS_ATTR, AFFORDANCE_ACTIVE_ATTR } from "./affordance";
+
 // Gesture-state styling
 export {
     GESTURE_STYLES,

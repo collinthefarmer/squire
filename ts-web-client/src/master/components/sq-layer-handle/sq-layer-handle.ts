@@ -206,11 +206,15 @@ export class SqLayerHandle extends BaseComponent {
         // them only here, at grab time, so it reads rather than subscribes.
         const { snapEnabled, gridSize, rotationSnap } = settingsService;
 
+        // Corner snapping needs the box's live size, so resolve scale first
+        // and snap the position against it.
+        const scale = clamp(b.scale * event.scale, MIN_SCALE, MAX_SCALE);
+
         // Snapping quantises the numeric position itself — the value that
         // is broadcast to every display — not just the master's view; a
         // CSS-only snap would leave the displays showing the raw drift.
         const position = snapEnabled && this._natural
-            ? snapToGrid(raw, this._natural, gridSize)
+            ? snapToGrid(raw, this._natural, gridSize, scale)
             : { x: Math.round(raw.x), y: Math.round(raw.y) };
 
         // Same reasoning as position: the snapped angle is the value that
@@ -221,7 +225,7 @@ export class SqLayerHandle extends BaseComponent {
 
         this.emit({
             position,
-            scale: clamp(b.scale * event.scale, MIN_SCALE, MAX_SCALE),
+            scale,
             rotation: snapEnabled ? snapAngle(rotation, rotationSnap) : rotation,
         });
     }

@@ -4,8 +4,8 @@
  *
  * The spatial one, GRID.SIZE, is a cell size in display pixels shared by
  * two readers that must never drift apart: the CSS that *draws* the grid
- * on the editing overlay, and the math that *snaps* a layer's committed
- * centre to it. The drawing side receives it as the `--grid-size` custom
+ * on the editing overlay, and the math that *snaps* a layer's nearest
+ * corner to it. The drawing side receives it as the `--grid-size` custom
  * property; the snapping side imports the number. Change it here and both
  * move together. 120 divides 1920×1080 cleanly — a 16×9 lattice — so grid
  * lines and snap nodes land on whole display pixels.
