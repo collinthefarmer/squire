@@ -16,27 +16,10 @@ import gridButtonCss from "./sq-grid-button.css" with { type: "text" };
 
 import type { PinchEvent } from "@gestures";
 
-/**
- * A button whose gestures are contextual to its own state — the first
- * consumer of the recognizers' `when` guard.
- *
- * Tapping toggles grid snapping on or off. While it is on, pinching the
- * button dials the grid's cell size, and the arrow keys nudge it a step
- * at a time. Turn snapping off and the sizing gestures go with it: the
- * pinch declines to claim (`pinch({ when: () => snapping })`) and the
- * arrows no-op, so a control that can't do anything offers nothing to
- * do. One finger toggles; two fingers size — the split falls out of the
- * touch count, no modes.
- *
- * A container: it reads and writes the master-local settings service
- * directly, the same source the workspace grid and the layer handles
- * read. Nothing here reaches the server or the players.
- */
 export class SqGridButton extends BaseComponent {
     private snapping = settingsService.gridSnap;
     private gridSize = settingsService.gridSize;
 
-    /** Grid size held at the pinch's first frame; the scale rides on it. */
     private pinchBaseline: number | null = null;
 
     override connectedCallback(): void {
@@ -83,8 +66,6 @@ export class SqGridButton extends BaseComponent {
         `;
     }
 
-    /** The chip's face — the glyph and the current size, shared by the
-     *  in-flow spacer (which reserves the slot) and the floating button. */
     private face(): TemplateResult {
         return html`${GRID_ICON}<span class="size">${this.gridSize}</span>`;
     }
@@ -93,12 +74,6 @@ export class SqGridButton extends BaseComponent {
         settingsService.setGridSnap(!this.snapping);
     }
 
-    /**
-     * Scale the grid from the size the pinch opened on. Capturing the
-     * baseline once — cleared on the end frame — keeps the cumulative
-     * pinch scale from compounding across frames, the same rebasing the
-     * layer handle does for a grab.
-     */
     private onPinch(event: PinchEvent): void {
         if (event.phase === "end") {
             this.pinchBaseline = null;
@@ -114,7 +89,6 @@ export class SqGridButton extends BaseComponent {
         );
     }
 
-    /** Enter/Space toggles; arrows size — the keyboard peer of the gestures. */
     private onKey = (event: KeyboardEvent): void => {
         if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
@@ -132,7 +106,6 @@ export class SqGridButton extends BaseComponent {
     };
 }
 
-/** Arrow keys that nudge the size, mapped to a step direction. */
 const SIZE_KEYS: Record<string, number> = {
     ArrowUp: 1,
     ArrowRight: 1,
@@ -140,7 +113,6 @@ const SIZE_KEYS: Record<string, number> = {
     ArrowLeft: -1,
 };
 
-/** A 3×3 lattice — the grid the button governs. */
 const GRID_ICON = html`
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
         <line x1="9" y1="4" x2="9" y2="20" />

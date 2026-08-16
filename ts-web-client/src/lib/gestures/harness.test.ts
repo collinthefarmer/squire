@@ -8,11 +8,6 @@ import { fakePointer, gestureOf } from "./gesture-fixture";
 import type { PointerStream } from "./pointers";
 import type { Recognition, Recognizer } from "./recognizers/recognizer";
 
-/**
- * A minimal absorbing recognizer: claims as soon as it has a pointer
- * and emits the active pointer count each frame. Exercises the growing
- * set and the count < touches end rule.
- */
 function counter(): Recognizer<number> {
     return defineRecognizer(
         "counter",
@@ -94,7 +89,6 @@ describe("recognizer harness", () => {
             const seen: Recognition<PinchEvent>[] = [];
             pinch().recognize([p1.stream, p2.stream]).subscribe((r) => seen.push(r));
 
-            // both fingers present at their starts → scale 1.0
             expect(seen).toHaveLength(0);
         });
 
@@ -104,8 +98,7 @@ describe("recognizer harness", () => {
             const seen: Recognition<PinchEvent>[] = [];
             pinch().recognize([p1.stream, p2.stream]).subscribe((r) => seen.push(r));
 
-            // one finger moves; the other held at its start → distance 130
-            p1.moveTo(-30, 0); // scale 1.3
+            p1.moveTo(-30, 0);
             expect(seen).toHaveLength(1);
             expect(seen[0]!.claimed).toBe(true);
         });
@@ -119,7 +112,6 @@ describe("recognizer harness", () => {
             const seen: Recognition<number>[] = [];
             counter().recognize([p1.stream], added$).subscribe((r) => seen.push(r));
 
-            // seeded set → claims immediately with one pointer
             expect(seen).toHaveLength(1);
             expect(seen[0]!.claimed).toBe(true);
 
@@ -134,17 +126,14 @@ describe("recognizer harness", () => {
 
             expect(counts.at(-1)).toBe(1);
 
-            // absorb a second pointer → the set grows
             const p2 = fakePointer(2, { x: 50, y: 0 });
             added$.next(p2.stream);
             expect(counts.at(-1)).toBe(2);
 
-            // the first finger lifts → still one alive, gesture continues
             p1.lift();
             expect(counts).toContain(1);
             expect(completed).toBe(false);
 
-            // the last finger lifts → set empty → gesture ends
             p2.lift();
             expect(completed).toBe(true);
         });
@@ -156,7 +145,7 @@ describe("recognizer harness", () => {
             const seen: Recognition<TapEvent>[] = [];
             tap({ when: () => false }).recognize([p.stream]).subscribe((r) => seen.push(r));
 
-            p.lift(); // a clean, still tap — would claim but for the guard
+            p.lift();
 
             expect(seen).toHaveLength(1);
             expect(seen[0]!.claimed).toBe(false);
@@ -173,10 +162,6 @@ describe("recognizer harness", () => {
         });
 
         test("reads the guard at claim time — even for a recognizer with no guard of its own", () => {
-            // pinch never checked `when` itself; it inherits the guard from
-            // the harness. Flipping the flag after binding but before the
-            // gesture completes proves it's read at the claim, not captured
-            // when the recognizer was constructed.
             let available = true;
             const p1 = fakePointer(1, { x: 0, y: 0 });
             const p2 = fakePointer(2, { x: 100, y: 0 });
@@ -186,7 +171,7 @@ describe("recognizer harness", () => {
                 .subscribe((r) => seen.push(r));
 
             available = false;
-            p1.moveTo(-30, 0); // crosses the pinch threshold, but the guard now declines
+            p1.moveTo(-30, 0);
 
             expect(seen).toHaveLength(1);
             expect(seen[0]!.claimed).toBe(false);

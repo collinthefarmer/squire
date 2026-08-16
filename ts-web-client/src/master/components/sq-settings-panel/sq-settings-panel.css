@@ -1,9 +1,3 @@
-/* A drawer docked at the right edge: a compact tab parked at a vertical
-   offset is all that shows when closed; pulling it expands the body out
-   to the left of the edge. The host spans tab + body but paints nothing
-   itself and is click-through, so only the tab (and the open body) are
-   visible and interactive — many of these can stack down the edge at
-   different --tab-offsets without their columns occluding one another. */
 :host {
     --tab-width: 46px;
     --tab-height: 52px;
@@ -19,16 +13,11 @@
     width: calc(var(--tab-width) + var(--body-width));
 
     color: var(--panel-fg, rgba(255, 255, 255, 0.85));
-    pointer-events: none; /* transparent host; the tab and body opt back in */
+    pointer-events: none;
 
-    /* Travel = the body width (100% of the host, less the always-shown
-       tab). `base` is where the settled state sits; the drag offsets it. */
     --closed: calc(100% - var(--tab-width));
     --base: var(--closed);
 
-    /* Stiffness of the pull's resistance before it unsticks (see below).
-       --settle (the unstick/latch distance) is injected from the handler
-       so the curve and the latch can't disagree. */
     --pop: 4;
     transform: translateX(var(--base));
     transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -39,13 +28,6 @@
     --base: 0px;
 }
 
-/* Following the finger: the sticky-snap curve, done in CSS from the raw
-   pull the handler writes to --drag. `--a` is its magnitude; the drawer
-   offset is `settle · (a/settle)^pop` — resisting — until that curve meets
-   the finger at a = settle, past which min() switches to tracking it 1:1.
-   The travel cancels out of the curve, so nothing is measured; only the
-   clamp needs the panel width, and CSS has it as a percentage. No
-   transition — resistance, snap, and 1:1 follow are all in the value. */
 :host([dragging]) {
     transition: none;
 
@@ -68,12 +50,6 @@
     }
 }
 
-/* ── Tab (the handle) ─────────────────────────────────────────── */
-
-/* A compact pull-tab at the drawer's top-left, level with the header.
-   Absolutely placed so it never stretches to the body's height — that is
-   what keeps it small enough to stack. Rounded and shadowed on its outer
-   (left) edge so it reads as a grip protruding from the belt of tabs. */
 .tab {
     position: absolute;
     top: 0;
@@ -131,12 +107,6 @@
     stroke: none;
 }
 
-/* ── Body (the drawer) ────────────────────────────────────────── */
-
-/* Sits to the right of the tab column and sizes to its content, so the
-   drawer that expands out is taller than the tab it came from. Its shadow
-   is held back until it is actually emerging, so a closed drawer casts
-   nothing onto the edge beside its tab. */
 .body {
     margin-left: var(--tab-width);
     display: flex;

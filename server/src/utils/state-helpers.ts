@@ -8,9 +8,6 @@ import type {
     LayerId,
 } from "../types";
 
-/**
- * Get audio state from application state, or return default
- */
 export function getAudioState(state: ApplicationState): AudioState {
     return (
         state.audio || {
@@ -20,9 +17,6 @@ export function getAudioState(state: ApplicationState): AudioState {
     );
 }
 
-/**
- * Update audio state in application state (immutable)
- */
 export function setAudioState(
     state: ApplicationState,
     audioState: AudioState,
@@ -33,9 +27,6 @@ export function setAudioState(
     };
 }
 
-/**
- * Update channels in audio state (immutable)
- */
 export function updateAudioChannels(
     state: ApplicationState,
     updater: (
@@ -51,9 +42,6 @@ export function updateAudioChannels(
     });
 }
 
-/**
- * Set a channel in audio state (immutable)
- */
 export function setAudioChannel(
     state: ApplicationState,
     channelId: ChannelId,
@@ -65,9 +53,6 @@ export function setAudioChannel(
     });
 }
 
-/**
- * Remove a channel from audio state (immutable)
- */
 export function removeAudioChannel(
     state: ApplicationState,
     channelId: ChannelId,
@@ -78,9 +63,6 @@ export function removeAudioChannel(
     });
 }
 
-/**
- * Update a channel in audio state (immutable)
- */
 export function updateAudioChannel(
     state: ApplicationState,
     channelId: ChannelId,
@@ -95,9 +77,6 @@ export function updateAudioChannel(
     });
 }
 
-/**
- * Get a channel from audio state
- */
 export function getAudioChannel(
     state: ApplicationState,
     channelId: ChannelId,
@@ -109,9 +88,6 @@ export function getAudioChannel(
     return audioState.channels.get(channelId);
 }
 
-/**
- * Get all channels from audio state
- */
 export function getAllAudioChannels(
     state: ApplicationState,
 ): AudioChannelState[] {
@@ -122,9 +98,6 @@ export function getAllAudioChannels(
     return Array.from(audioState.channels.values());
 }
 
-/**
- * Get image state from application state, or return default
- */
 export function getImageState(state: ApplicationState): ImageState {
     return (
         state.image || {
@@ -133,9 +106,6 @@ export function getImageState(state: ApplicationState): ImageState {
     );
 }
 
-/**
- * Update image state in application state (immutable)
- */
 export function setImageState(
     state: ApplicationState,
     imageState: ImageState,
@@ -146,9 +116,6 @@ export function setImageState(
     };
 }
 
-/**
- * Update layers in image state (immutable)
- */
 export function updateImageLayers(
     state: ApplicationState,
     updater: (
@@ -164,9 +131,6 @@ export function updateImageLayers(
     });
 }
 
-/**
- * Set a layer in image state (immutable)
- */
 export function setImageLayer(
     state: ApplicationState,
     layerId: LayerId,
@@ -178,9 +142,6 @@ export function setImageLayer(
     });
 }
 
-/**
- * Update a layer in image state (immutable)
- */
 export function updateImageLayer(
     state: ApplicationState,
     layerId: LayerId,
@@ -195,9 +156,6 @@ export function updateImageLayer(
     });
 }
 
-/**
- * Get a layer from image state
- */
 export function getImageLayer(
     state: ApplicationState,
     layerId: LayerId,
@@ -209,9 +167,6 @@ export function getImageLayer(
     return imageState.layers.get(layerId);
 }
 
-/**
- * Get all layers from image state
- */
 export function getAllImageLayers(state: ApplicationState): ImageLayerState[] {
     const imageState = state.image;
     if (!imageState) {
@@ -220,9 +175,6 @@ export function getAllImageLayers(state: ApplicationState): ImageLayerState[] {
     return Array.from(imageState.layers.values());
 }
 
-/**
- * Remove a layer from image state (immutable)
- */
 export function removeImageLayer(
     state: ApplicationState,
     layerId: LayerId,

@@ -147,7 +147,6 @@ describe("CountdownService", () => {
 
             new CountdownService(eventStore, clientRegistry);
 
-            // Should not throw even though the client's ws.send throws
             expect(() => {
                 eventStore.append({
                     type: "ui.clock.create",

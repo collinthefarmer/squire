@@ -133,7 +133,6 @@ describe("EventStore", () => {
         test("should place time event first in replay", () => {
             const store = new EventStore();
 
-            // Image domain is registered by default (visual.image.*)
             store.append(
                 makeEvent("visual.image.set", {
                     layer: "bg",

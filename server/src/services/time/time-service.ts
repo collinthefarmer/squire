@@ -11,14 +11,6 @@ export interface TimeScaleEntry {
     scale: number;
 }
 
-/**
- * Time-scale service
- *
- * Manages the global time-scale multiplier. Validates scale values,
- * stores the current scale in StateStore, maintains a history of
- * scale changes for elapsed-time computation, and broadcasts
- * changes to all clients.
- */
 export class TimeService {
     private scaleHistory: TimeScaleEntry[] = [];
 
@@ -31,16 +23,10 @@ export class TimeService {
         logger.info("TimeService initialized");
     }
 
-    /**
-     * Get the full scale history for elapsed-time computation.
-     */
     getScaleHistory(): TimeScaleEntry[] {
         return this.scaleHistory;
     }
 
-    /**
-     * Get the current time scale.
-     */
     getCurrentScale(): number {
         const last = this.scaleHistory[this.scaleHistory.length - 1];
         return last?.scale ?? 1.0;

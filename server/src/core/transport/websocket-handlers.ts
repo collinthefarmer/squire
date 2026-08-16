@@ -10,16 +10,10 @@ import { TOKENS } from "@core/di/container";
 
 const logger = new Logger("WebSocket");
 
-/**
- * Generate unique client ID
- */
 function generateClientId(): string {
     return `client-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 }
 
-/**
- * Route incoming message to EventStore
- */
 export function routeMessage(
     container: Container,
     clientRegistry: ClientRegistry,
@@ -51,7 +45,6 @@ export function routeMessage(
             },
         };
 
-        // WebRTC signaling: relay to target client, don't store
         if (event.type.startsWith("webrtc.")) {
             const targetId = (event.payload as { targetClientId: string })
                 .targetClientId;
@@ -71,9 +64,6 @@ export function routeMessage(
     }
 }
 
-/**
- * Broadcast the current display client list to all master clients.
- */
 function broadcastClientList(clientRegistry: ClientRegistry): void {
     const allClients = clientRegistry.getAllClients();
     const displays = allClients
@@ -93,9 +83,6 @@ function broadcastClientList(clientRegistry: ClientRegistry): void {
     }
 }
 
-/**
- * Create WebSocket handlers for Bun.serve().
- */
 export function createWebSocketHandlers(
     container: Container,
     eventStore: EventStore,
@@ -116,7 +103,6 @@ export function createWebSocketHandlers(
 
             clientRegistry.register(client);
 
-            // Tell the client its own ID
             ws.send(
                 JSON.stringify({
                     type: "system.connected",
@@ -125,7 +111,6 @@ export function createWebSocketHandlers(
                 }),
             );
 
-            // Replay events from EventStore (preserves original timestamps)
             const replayEvents = eventStore.getReplayEvents();
 
             if (replayEvents.length > 0) {
@@ -136,7 +121,6 @@ export function createWebSocketHandlers(
                 `Client ${clientId} (${clientType}) synced with ${replayEvents.length} events`,
             );
 
-            // Notify master clients of the updated display list
             broadcastClientList(clientRegistry);
         },
 
@@ -162,9 +146,6 @@ export function createWebSocketHandlers(
     };
 }
 
-/**
- * Get the upgrade data for a new WebSocket connection.
- */
 export function getUpgradeData(clientType: "master" | "display"): WebSocketData {
     return {
         clientId: generateClientId(),

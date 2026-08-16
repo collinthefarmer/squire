@@ -1,13 +1,3 @@
-/**
- * Pure reducer functions for audio channel state
- *
- * Each function takes the current channels map and event payload data,
- * returning a new map. Used by both display and master audio services
- * to keep state update logic DRY and testable.
- *
- * Follows the apply{Domain}{Action} convention from layer-state.ts.
- */
-
 import { setInMap, updateInMap, removeFromMap } from "./state-helpers";
 import { generateTrackId } from "@utils/audio-helpers";
 import type {
@@ -24,11 +14,6 @@ import type {
     TrackId,
 } from "@types";
 
-/**
- * Apply an audio.play event.
- *
- * Creates the channel if it doesn't exist, then adds or replaces the track.
- */
 export function applyAudioPlay(
     channels: Map<ChannelId, AudioChannelState>,
     event: AudioPlayEvent,
@@ -61,12 +46,6 @@ export function applyAudioPlay(
     return setInMap(channels, channel, ch);
 }
 
-/**
- * Apply an audio.stop event.
- *
- * Dispatches to applyAudioStopTrack or applyAudioStopChannel
- * based on whether a trackId is present.
- */
 export function applyAudioStop(
     channels: Map<ChannelId, AudioChannelState>,
     event: AudioStopEvent,
@@ -82,9 +61,6 @@ export function applyAudioStop(
     return applyAudioStopChannel(channels, event.payload.channel);
 }
 
-/**
- * Remove an entire channel and all its tracks.
- */
 export function applyAudioStopChannel(
     channels: Map<ChannelId, AudioChannelState>,
     channel: ChannelId,
@@ -92,11 +68,6 @@ export function applyAudioStopChannel(
     return removeFromMap(channels, channel);
 }
 
-/**
- * Remove a specific track from a channel.
- *
- * Removes the channel entirely if it becomes empty after track removal.
- */
 export function applyAudioStopTrack(
     channels: Map<ChannelId, AudioChannelState>,
     channel: ChannelId,
@@ -117,11 +88,6 @@ export function applyAudioStopTrack(
     return updateInMap(channels, channel, () => ({ ...ch, tracks }));
 }
 
-/**
- * Update tracks matching a trackId (or all tracks if trackId is undefined).
- *
- * Shared iteration + immutable update pattern used by pause, resume, loop, volume.
- */
 function updateMatchingTracks(
     channels: Map<ChannelId, AudioChannelState>,
     channel: ChannelId,
@@ -141,11 +107,6 @@ function updateMatchingTracks(
     });
 }
 
-/**
- * Apply an audio.pause event.
- *
- * Sets matching tracks to playing=false.
- */
 export function applyAudioPause(
     channels: Map<ChannelId, AudioChannelState>,
     event: AudioPauseEvent,
@@ -157,11 +118,6 @@ export function applyAudioPause(
     }));
 }
 
-/**
- * Apply an audio.resume event.
- *
- * Sets matching tracks to playing=true.
- */
 export function applyAudioResume(
     channels: Map<ChannelId, AudioChannelState>,
     event: AudioResumeEvent,
@@ -173,11 +129,6 @@ export function applyAudioResume(
     }));
 }
 
-/**
- * Apply an audio.loop event.
- *
- * Sets the track's loop flag.
- */
 export function applyAudioLoop(
     channels: Map<ChannelId, AudioChannelState>,
     event: AudioLoopEvent,
@@ -189,12 +140,6 @@ export function applyAudioLoop(
     }));
 }
 
-/**
- * Apply an audio.volume event.
- *
- * When trackId is specified, updates that track's volume.
- * Otherwise updates the channel-level volume.
- */
 export function applyAudioVolume(
     channels: Map<ChannelId, AudioChannelState>,
     event: AudioVolumeEvent,
@@ -211,9 +156,6 @@ export function applyAudioVolume(
     return updateInMap(channels, channel, (ch) => ({ ...ch, volume }));
 }
 
-/**
- * Apply an audio.channel_effects event.
- */
 export function applyAudioChannelEffects(
     channels: Map<ChannelId, AudioChannelState>,
     event: AudioChannelEffectsEvent,

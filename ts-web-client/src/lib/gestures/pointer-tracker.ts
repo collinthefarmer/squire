@@ -1,26 +1,8 @@
-/**
- * Multi-pointer gatherer — collects concurrent pointer streams
- * into a single observable of PointerSnapshots.
- *
- * Pure gathering: no claim logic, no scroll awareness, no gate.
- * The consumer provides the source Observable<PointerStream>
- * and handles capture/release upstream.
- *
- * Pipeline:
- *   source$
- *     → mergeMap(pointerLifecycle$)
- *     → scan(gather)
- *     → map(toSnapshot)
- *     → share()
- */
-
 import { of, merge } from "rxjs";
 import { mergeMap, scan, filter, map, share } from "rxjs/operators";
 import type { PointerStream } from "./pointers";
 import type { Point } from "./transform";
 import type { Observable } from "rxjs";
-
-// ── Public types ────────────────────────────────────────────────
 
 export type PointerPhase = "start" | "move" | "end" | "cancel";
 
@@ -38,8 +20,6 @@ export interface PointerSnapshot {
     active: ReadonlyMap<number, TrackedPointer>;
     activeCount: number;
 }
-
-// ── Public entry point ──────────────────────────────────────────
 
 export function trackedPointers$(
     source$: Observable<PointerStream>,
@@ -60,8 +40,6 @@ export function trackedPointers$(
     );
 }
 
-// ── Internal types (exported for testing) ───────────────────────
-
 export type InternalEvent = {
     phase: PointerPhase;
     stream: PointerStream;
@@ -72,8 +50,6 @@ export type GathererState = {
     active: Map<number, TrackedPointer>;
     lastEvent: InternalEvent | undefined;
 };
-
-// ── Lifecycle flattening ────────────────────────────────────────
 
 export function pointerLifecycle$(
     stream: PointerStream,
@@ -115,8 +91,6 @@ export function pointerLifecycle$(
     );
 }
 
-// ── Gatherer ────────────────────────────────────────────────────
-
 export function emptyState(): GathererState {
     return {
         active: new Map(),
@@ -144,8 +118,6 @@ export function gather(
 
     return { active, lastEvent: event };
 }
-
-// ── Projection ──────────────────────────────────────────────────
 
 function toSnapshot(
     state: GathererState & { lastEvent: InternalEvent },

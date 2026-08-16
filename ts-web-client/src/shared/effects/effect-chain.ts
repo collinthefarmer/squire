@@ -1,16 +1,3 @@
-/**
- * Web Audio API effect chain manager
- *
- * Builds and manages a graph of effect nodes between a source
- * and destination. Each effect uses a parallel wet/dry topology:
- *
- *   input → dry gain ──────────────┐
- *         → wet path (effect) → wet gain → merger → next stage
- *
- * The chain is rebuilt when effects change. Parameter updates
- * modify existing nodes without rebuilding.
- */
-
 import { Logger } from "@utils/logger";
 import { getEffectDefinition } from "./effect-definitions";
 import type { EffectNodes } from "./effect-definitions";
@@ -100,22 +87,13 @@ export class EffectChain {
         this.outputNode.disconnect();
     }
 
-    /**
-     * Connect a wet/dry parallel topology for an effect.
-     *
-     *   source → effect nodes → wetGain ─→ merger → next stage
-     *          → dryGain ─────────────────→
-     */
     private connectWetDry(source: AudioNode, nodes: EffectNodes): void {
         const { effectNodes, wetGain, dryGain, merger } = nodes;
 
-        // Wet path: source → first effect node → ... → wetGain → merger
         const firstNode = effectNodes[0];
         if (firstNode) {
             source.connect(firstNode);
 
-            // Internal connections (e.g. waveshaper→toneFilter) are handled in createNodes.
-            // Connect the last effect node to wetGain.
             const lastNode = effectNodes.at(-1) ?? firstNode;
             lastNode.connect(wetGain);
         } else {
@@ -124,7 +102,6 @@ export class EffectChain {
 
         wetGain.connect(merger);
 
-        // Dry path: source → dryGain → merger
         source.connect(dryGain);
         dryGain.connect(merger);
     }
@@ -146,7 +123,6 @@ export class EffectChain {
                         node.stop();
                     }
                 } catch {
-                    // Node may not be connected
                 }
             }
         }

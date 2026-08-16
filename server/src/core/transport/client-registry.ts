@@ -1,24 +1,15 @@
 import { Logger } from "@utils/logger";
 import type { ConnectedClient, Event } from "../../types";
 
-/**
- * Registry of connected WebSocket clients
- */
 export class ClientRegistry {
     private logger = new Logger("ClientRegistry");
     private clients: Map<string, ConnectedClient> = new Map();
 
-    /**
-     * Register a new client
-     */
     register(client: ConnectedClient): void {
         this.clients.set(client.id, client);
         this.logger.info("Client registered", { clientId: client.id, type: client.type });
     }
 
-    /**
-     * Unregister a client
-     */
     unregister(clientId: string): void {
         const client = this.clients.get(clientId);
         if (client) {
@@ -27,27 +18,14 @@ export class ClientRegistry {
         }
     }
 
-    /**
-     * Get client by ID
-     */
     getClient(clientId: string): ConnectedClient | undefined {
         return this.clients.get(clientId);
     }
 
-    /**
-     * Get all clients
-     */
     getAllClients(): ConnectedClient[] {
         return Array.from(this.clients.values());
     }
 
-    /**
-     * Broadcast event to all clients.
-     *
-     * Snapshots the client list before iterating to avoid
-     * TOCTOU issues if a client disconnects mid-broadcast.
-     * Returns the count of clients that failed to receive.
-     */
     broadcast(
         event: Event,
         filter?: (client: ConnectedClient) => boolean,
@@ -79,9 +57,6 @@ export class ClientRegistry {
         return failures;
     }
 
-    /**
-     * Send event to specific client
-     */
     sendToClient(clientId: string, event: Event): void {
         const client = this.clients.get(clientId);
         if (!client) {
@@ -96,9 +71,6 @@ export class ClientRegistry {
         }
     }
 
-    /**
-     * Get client count
-     */
     getCount(): number {
         return this.clients.size;
     }

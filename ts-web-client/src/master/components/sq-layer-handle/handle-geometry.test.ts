@@ -70,49 +70,31 @@ describe("handleRect", () => {
 });
 
 describe("snapToGrid", () => {
-    // 400×200 image. At scale 1 the visible corners are the natural box
-    // corners: top-left, +400 in x, +200 in y.
     const DIMS = { width: 400, height: 200 };
 
     test("lands the nearest corner on the nearest grid node", () => {
-        // Top-left 810,410 → corners 810/410, 1210/410, 810/610, 1210/610.
-        // The bottom-right corner is closest to a node (1200,600), 10px off
-        // each way, so the whole box slides by (-10,-10).
         expect(snapToGrid({ x: 810, y: 410 }, DIMS, 120, 1, 0)).toEqual({ x: 800, y: 400 });
     });
 
     test("a corner already on a node is left where it is", () => {
-        // Top-left 800,400 → bottom-right corner 1200,600 is a node already.
         expect(snapToGrid({ x: 800, y: 400 }, DIMS, 120, 1, 0)).toEqual({ x: 800, y: 400 });
     });
 
     test("the closest corner wins, not the centre", () => {
-        // Top-left 700,340 → top-left corner 700,340 snaps to 720,360 (20px
-        // each way); no other corner is nearer, so the box slides by (20,20).
         expect(snapToGrid({ x: 700, y: 340 }, DIMS, 120, 1, 0)).toEqual({ x: 720, y: 360 });
     });
 
     test("uses the scaled box, so the visible corner aligns at any zoom", () => {
-        // scale 0.5 → half-extents 100×50, corners 910/460, 1110/460,
-        // 910/560, 1110/560. Top-right (1110,460) is closest to (1080,480),
-        // 30px in x and 20px in y, so the box slides by (-30,+20).
         expect(snapToGrid({ x: 810, y: 410 }, DIMS, 120, 0.5, 0)).toEqual({ x: 780, y: 430 });
     });
 
     test("a quarter turn swaps the half-extents, so the turned box snaps", () => {
-        // Same input as the first case, turned 90°: the corners are now
-        // centre(1010,510) ± (100,200) — 910/310, 1110/310, 910/710,
-        // 1110/710. The bottom-right of those is 30px and 10px from the node
-        // (1080,720), the nearest any corner comes, so the box slides by
-        // (-30,+10) — a different landing than the unturned box's (-10,-10).
         expect(snapToGrid({ x: 810, y: 410 }, DIMS, 120, 1, 90)).toEqual({ x: 780, y: 420 });
     });
 
     test("the snapped corner's own sides land on grid lines", () => {
         const snapped = snapToGrid({ x: 810, y: 410 }, DIMS, 120, 1, 90);
 
-        // Turned a quarter turn the box measures 200×400 on screen, so its
-        // edges sit at centre ± (100,200).
         const cx = snapped.x + DIMS.width / 2;
         const cy = snapped.y + DIMS.height / 2;
 
@@ -147,8 +129,6 @@ describe("snapAngle", () => {
     });
 
     test("detents are absolute, measured from zero", () => {
-        // A layer starting at 7° that rotates a hair still snaps to 0/15,
-        // not to 7 + a multiple.
         expect(snapAngle(7 + 2, 15)).toBe(15);
     });
 
@@ -175,7 +155,6 @@ describe("pointAtAngle", () => {
 
 describe("rotationGuideRadius", () => {
     test("reaches the layer's corner plus a margin", () => {
-        // 300×400 → diagonal 500 → half 250, + margin 40.
         expect(rotationGuideRadius({ width: 300, height: 400 }, 40, 540)).toBeCloseTo(290);
     });
 
@@ -192,7 +171,6 @@ describe("rotationTicks", () => {
     });
 
     test("flags the detent nearest the current heading", () => {
-        // 44° rounds to the 45° detent — the third tick (0,15,30,45).
         const ticks = rotationTicks(100, 15, 44);
         const active = ticks.filter((t) => t.active);
         expect(active).toHaveLength(1);
@@ -200,7 +178,6 @@ describe("rotationTicks", () => {
     });
 
     test("wraps the active detent past a full turn", () => {
-        // 359° rounds to 360 → detent 0, the first tick.
         const ticks = rotationTicks(100, 15, 359);
         expect(ticks[0]!.active).toBe(true);
     });
@@ -209,7 +186,6 @@ describe("rotationTicks", () => {
         const ticks = rotationTicks(100, 15, 0);
         const cardinal = ticks.find((t) => t.cardinal)!;
         const minor = ticks.find((t) => !t.cardinal)!;
-        // Inner endpoint sits closer to centre for the longer tick.
         expect(Math.hypot(cardinal.x1, cardinal.y1)).toBeLessThan(Math.hypot(minor.x1, minor.y1));
     });
 });

@@ -1,14 +1,3 @@
-/**
- * Simple logger utility for client with configurable log levels.
- *
- * Serializes data objects to JSON so structured values are
- * visible in stdout-based log consumers (e.g., SSE forwarding).
- *
- * Log level is read from the URL search param "logLevel"
- * (e.g. ?logLevel=warn) or defaults to "debug" (all messages shown).
- * Levels: debug < info < warn < error
- */
-
 const LOG_LEVELS = { debug: 0, info: 1, warn: 2, error: 3 } as const;
 type LogLevel = keyof typeof LOG_LEVELS;
 
@@ -21,7 +10,6 @@ function resolveLogLevel(): LogLevel {
             return raw as LogLevel;
         }
     } catch {
-        // Not in a browser context (e.g. SSR or tests)
     }
 
     return "debug";

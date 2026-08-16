@@ -25,27 +25,6 @@
     touch-action: none;
 }
 
-/* The snapping grid. Drawn in the frame's own 1920×1080 space, so its
-   cells scale with the stage and its lines fall exactly on the display
-   coordinates a grab snaps to — --grid-size is the one number, injected
-   from the GRID constant that the snap math also reads.
-
-   It lives on a pseudo-element rather than the overlay's own background
-   so its strength can transition, and pointer-events: none keeps it out
-   of the tap path. Painted above the scene (the overlay sits over
-   sq-display) but beneath the positioned handles.
-
-   The lines are solid gradients cut into dashes by a mask: two dash
-   patterns, one per axis, intersected. Where they overlap the mask is
-   opaque, so each line shows through only in the stripes running along
-   it — the vertical lines are broken by the y pattern, the horizontal
-   ones by the x pattern, from a single pair of gradients.
-
-   The dash length is a division of the cell rather than a fixed number
-   of pixels, so a whole number of dashes spans every cell at every
-   GRID_SIZES stop and each intersection lands inside a dash. A fixed
-   length would drift out of phase with the lines and drop the corners —
-   exactly the points a snap is aiming at. */
 .controls-overlay::before {
     content: "";
     position: absolute;
@@ -65,21 +44,11 @@
     transition: opacity 140ms ease;
 }
 
-/* Full strength while the grid is in play: a grab held anywhere on the
-   stage (a pure-CSS reaction to a handle reflecting data-manipulating onto
-   its host), or a pulse the workspace lights when the grid itself changes
-   — resized or switched on. The blue grab ring already says *what* is
-   held; the grid says *where* it will land.
-
-   A grab that picks up scale or rotation reflects data-reshaping and drops
-   out of the selector: that grab no longer snaps, so the grid falls back
-   to idle rather than promising a landing it won't make. */
 .controls-overlay.highlighted::before,
 .controls-overlay:has(sq-layer-handle[data-manipulating]:not([data-reshaping]))::before {
     opacity: 1;
 }
 
-/* Snapping off → no grid to show; the guide would only mislead. */
 .controls-overlay.no-snap::before {
     display: none;
 }

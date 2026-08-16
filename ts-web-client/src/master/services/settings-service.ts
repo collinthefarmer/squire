@@ -1,17 +1,3 @@
-/**
- * Master-local design / interface settings.
- *
- * A small reactive holder (BehaviorSubjects, in the AppStore idiom) for
- * preferences that shape the *editing surface* rather than the game
- * state — so, unlike AppStore, nothing here is dispatched to the server
- * or ever seen by players. The settings panel writes; the workspace and
- * the layer handles read.
- *
- * Values start from the constants that used to be compile-time fixed, so
- * turning the panel's controls live is a matter of calling the setters —
- * every reader already sources its value here.
- */
-
 import { BehaviorSubject, type Observable } from "rxjs";
 import {
     GRID,

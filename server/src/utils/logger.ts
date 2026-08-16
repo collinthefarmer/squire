@@ -1,14 +1,3 @@
-/**
- * Simple structured logger utility with configurable log levels.
- *
- * Provides context-prefixed logging with structured data support.
- * Usage: logger.info("Playing audio", { channel, source: source.ref })
- *
- * Log level is read from the LOG_LEVEL environment variable.
- * Levels: debug < info < warn < error
- * Default: "debug" (all messages shown)
- */
-
 const LOG_LEVELS = { debug: 0, info: 1, warn: 2, error: 3 } as const;
 type LogLevel = keyof typeof LOG_LEVELS;
 
@@ -28,9 +17,6 @@ function isEnabled(level: LogLevel): boolean {
     return LOG_LEVELS[level] >= LOG_LEVELS[currentLevel];
 }
 
-/**
- * Extract a readable error string that preserves stack traces.
- */
 export function extractErrorDetail(error: unknown): string {
     if (error instanceof Error) {
         return error.stack ?? error.message;

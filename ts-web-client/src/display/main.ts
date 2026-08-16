@@ -1,10 +1,3 @@
-/**
- * Display client entry point
- *
- * Receives events from the server and renders audio,
- * visuals, and clocks for the player-facing display.
- */
-
 import { Logger } from "@utils/logger";
 import { SqDisplay } from "@components/sq-display";
 import { SqLayer } from "@components/sq-layer";

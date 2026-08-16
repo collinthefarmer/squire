@@ -8,14 +8,11 @@ const COARSEST = GRID_SIZES[GRID_SIZES.length - 1]!;
 describe("pinchedGridSize", () => {
     test("snaps the scaled baseline to the nearest tiling size", () => {
         expect(pinchedGridSize(120, 1)).toBe(120);
-        // 120 * 0.5 = 60, itself a stop.
         expect(pinchedGridSize(120, 0.5)).toBe(60);
-        // 120 * 0.3 = 36 → nearest stop is 40.
         expect(pinchedGridSize(120, 0.3)).toBe(40);
     });
 
     test("can't grow past the coarsest tiling size", () => {
-        // Nothing larger than the coarsest stop tiles the frame squarely.
         expect(pinchedGridSize(COARSEST, 2)).toBe(COARSEST);
     });
 
@@ -41,7 +38,6 @@ describe("steppedGridSize", () => {
     });
 
     test("snaps an off-ladder current onto a stop before stepping", () => {
-        // 100 is not a stop; nearest is 120, one down is 60.
         expect(steppedGridSize(100, -1)).toBe(60);
     });
 });

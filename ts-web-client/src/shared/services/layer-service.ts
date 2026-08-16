@@ -1,16 +1,3 @@
-/**
- * LayerService — reactive per-layer selection and URL enrichment.
- *
- * Turns the store's flat `layers$` map into what a renderer actually
- * needs: the set of live layer ids, and a stable per-id stream of
- * render-ready `LayerView`s. It holds the `ImageService` so that the
- * `imageRef → imageUrl` resolution happens here, once, and never has
- * to be threaded through the display component tree.
- *
- * The service produces DATA — selected state plus a resolved URL.
- * CSS derivation (filters, transforms, blend) stays in the view.
- */
-
 import type { Observable } from "rxjs";
 import { distinctUntilChanged, map, shareReplay } from "rxjs/operators";
 
@@ -18,16 +5,8 @@ import type { AppStore } from "@services/store";
 import type { ImageService } from "@services/image-service";
 import type { ImageLayerState, LayerId } from "@types";
 
-/**
- * Render-ready projection of a layer: the domain state augmented
- * with a resolved image URL. The domain `ImageLayerState` is left
- * untouched — the URL rides this boundary type, not the state.
- */
 export type LayerView = ImageLayerState & { imageUrl: string | null };
 
-/** The one capability LayerService needs from the image layer — the
- * asset resolver. Narrowed so the service depends on the capability,
- * not the concrete (DOM-adjacent) `ImageService`. */
 type ImageUrlResolver = Pick<ImageService, "resolveUrl">;
 
 export class LayerService {
@@ -46,17 +25,6 @@ export class LayerService {
         );
     }
 
-    /**
-     * Per-layer stream of the render-ready view. Memoized so a given
-     * id always yields the same Observable instance — the consuming
-     * component guards on that identity to avoid re-subscribing.
-     *
-     * Dedup runs on the raw domain object BEFORE enrichment: the
-     * reducers preserve object identity for untouched layers, so a
-     * change to a different layer leaves this one's reference stable
-     * and `distinctUntilChanged` suppresses it before the allocating
-     * spread ever runs. Each view thus re-emits only on its own change.
-     */
     layer$(id: LayerId): Observable<LayerView | undefined> {
         const cached = this.cache.get(id);
         if (cached) return cached;

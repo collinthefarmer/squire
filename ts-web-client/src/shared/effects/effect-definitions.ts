@@ -1,22 +1,6 @@
-/**
- * Audio effect definitions
- *
- * Maps effect type strings to Web Audio API node factories.
- * Each definition knows how to create, configure, and connect
- * the nodes that implement the effect. All effects support a
- * wet/dry mix parameter.
- */
-
 import type { AudioEffect, AudioEffectType } from "@types";
 
-/**
- * Typed structure returned by createNodes.
- *
- * Separates the effect-specific processing nodes from the
- * wet/dry routing nodes, eliminating positional array conventions.
- */
 export interface EffectNodes {
-    /** Effect-specific processing nodes (e.g., convolver, delay+lfo) */
     effectNodes: AudioNode[];
     wetGain: GainNode;
     dryGain: GainNode;
@@ -35,15 +19,6 @@ export interface EffectDefinition {
     applyParams(nodes: EffectNodes, params: Record<string, unknown>): void;
 }
 
-/**
- * Create a typed AudioEffect from an EffectDefinition and optional params.
- *
- * Bridges the gap between the generic EffectDefinition interface (which
- * uses Record<string, number> for flexibility) and the discriminated
- * AudioEffect union. The type field narrows the discriminant; params
- * are structurally compatible because each definition's defaultParams
- * contain exactly the keys required by the corresponding AudioEffect variant.
- */
 export function createEffectFromDefinition(
     def: EffectDefinition,
     params?: Record<string, number>,
@@ -52,12 +27,8 @@ export function createEffectFromDefinition(
         ? { ...def.defaultParams, ...params }
         : { ...def.defaultParams };
 
-    // The definition's type field is an AudioEffectType literal,
-    // and the merged params structurally match the expected shape.
     return { type: def.type, params: merged } as AudioEffect;
 }
-
-// -- Reverb --
 
 function generateImpulseResponse(
     ctx: AudioContext,
@@ -111,8 +82,6 @@ const reverbDefinition: EffectDefinition = {
     },
 };
 
-// -- Chorus --
-
 const chorusDefinition: EffectDefinition = {
     type: "chorus",
     label: "Chorus",
@@ -163,8 +132,6 @@ const chorusDefinition: EffectDefinition = {
     },
 };
 
-// -- Distortion --
-
 function makeDistortionCurve(amount: number): Float32Array<ArrayBuffer> {
     const samples = 44100;
     const curve = new Float32Array(samples);
@@ -202,7 +169,6 @@ const distortionDefinition: EffectDefinition = {
         toneFilter.type = "lowpass";
         toneFilter.frequency.value = 3000;
 
-        // Wet path: waveshaper → tone filter
         waveshaper.connect(toneFilter);
 
         return {
@@ -229,8 +195,6 @@ const distortionDefinition: EffectDefinition = {
         nodes.dryGain.gain.value = 1 - mix;
     },
 };
-
-// -- Registry --
 
 const definitions = new Map<string, EffectDefinition>([
     ["reverb", reverbDefinition],

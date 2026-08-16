@@ -1,11 +1,3 @@
-/**
- * Scene data types for client-side scene save/load
- *
- * Scenes are snapshots of selected application state persisted
- * to LocalStore. Loading a scene issues normal commands through
- * existing services — no special server-side support needed.
- */
-
 import type {
     ChannelId,
     LayerId,
@@ -20,10 +12,6 @@ import type {
     ClockCompletionBehavior,
 } from "@types";
 
-/**
- * Which entities the user selected for a scene save.
- * IDs within each domain identify specific entities.
- */
 export interface SceneSelection {
     audio?: ChannelId[];
     image?: LayerId[];
@@ -31,9 +19,6 @@ export interface SceneSelection {
     time?: boolean;
 }
 
-/**
- * Persisted scene — the full serialized snapshot.
- */
 export interface SceneFile {
     id: string;
     name: string;

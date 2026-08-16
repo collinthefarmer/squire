@@ -54,14 +54,12 @@ describe("ImageService", () => {
                 metadata: makeMetadata(),
             });
 
-            // Change opacity via layer_config
             eventStore.append({
                 type: "visual.image.layer_config",
                 payload: { layer: "bg", opacity: 0.5 },
                 metadata: makeMetadata(),
             });
 
-            // Set new image
             eventStore.append({
                 type: "visual.image.set",
                 payload: {
@@ -74,7 +72,7 @@ describe("ImageService", () => {
 
             const layer = getImageLayer(stateStore.getState(), BG);
             expect(layer!.imageRef).toBe(imageRef("b.png"));
-            expect(layer!.opacity).toBe(0.5); // Preserved
+            expect(layer!.opacity).toBe(0.5);
         });
     });
 
@@ -151,7 +149,7 @@ describe("ImageService", () => {
             });
 
             const layer = getImageLayer(stateStore.getState(), BG);
-            expect(layer!.scale).toBe(1.5); // Unchanged
+            expect(layer!.scale).toBe(1.5);
             expect(layer!.rotation).toBe(90);
         });
     });

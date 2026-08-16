@@ -3,25 +3,10 @@ import type { DragEvent, PinchEvent, Point } from "@gestures";
 export interface PanelTransformConfig {
     minScale?: number;
     maxScale?: number;
-    /** Width of the panel at scale 1, used for center-anchored scaling. */
     baseWidth?: number;
-    /** Height of the panel at scale 1, used for center-anchored scaling. */
     baseHeight?: number;
 }
 
-/**
- * Manages position and scale state for a draggable/scalable panel.
- *
- * Handles lazy origin capture (recognizers don't emit "start" phase),
- * coordinate conversion from client to display space, and
- * center-anchored scaling.
- *
- * Exposes state as CSS custom properties via `styles`, ready for use
- * with `styleMap()`. This is the render-loop instance of the
- * variable-forwarding pattern (see CLIENT_STANDARDS §7.1): durable
- * component state, so the values flow through the template rather
- * than being written to the element out of band.
- */
 export class PanelTransform {
     private _position: Point = { x: 0, y: 0 };
     private _scale = 1;
@@ -64,14 +49,6 @@ export class PanelTransform {
         return this._position.y;
     }
 
-    /**
-     * CSS custom properties for the current transform state.
-     * Keys: --panel-x, --panel-y, --panel-scale.
-     *
-     * Names are fixed, not namespaced: custom properties inherit
-     * per-subtree, so every panel setting these on its own root is
-     * already isolated from every other. Consumed by PANEL_TRANSFORM_CSS.
-     */
     get styles(): Record<string, string> {
         return {
             "--panel-x": `${this._position.x}px`,
@@ -80,10 +57,6 @@ export class PanelTransform {
         };
     }
 
-    /**
-     * Apply a drag event. Converts delta from client to display
-     * coordinates using the provided displayScale.
-     */
     applyDrag(event: DragEvent, displayScale: number): void {
         if (!this.dragOrigin) {
             this.dragOrigin = { x: this._position.x, y: this._position.y };
@@ -99,10 +72,6 @@ export class PanelTransform {
         }
     }
 
-    /**
-     * Apply a pinch event. Adjusts position to keep the visual
-     * center stable when baseWidth/baseHeight are configured.
-     */
     applyPinch(event: PinchEvent): void {
         if (this.pinchBaseScale === null) {
             this.pinchBaseScale = this._scale;
@@ -127,17 +96,6 @@ export class PanelTransform {
     }
 }
 
-/**
- * Core, overridable stylesheet consuming the panel transform
- * variables. Adopt it alongside a component sheet, and give the
- * transformed element the `panel-transform` class:
- *
- *   this.adoptStyles(PANEL_TRANSFORM_CSS, myComponentCss);
- *   // <div class="panel-transform" style=${styleMap(transform.styles)}>
- *
- * Every value is a var() with a fallback, so a component overrides
- * behavior by setting the property rather than restating the rule.
- */
 export const PANEL_TRANSFORM_CSS = `
 .panel-transform {
     left: var(--panel-x, 0px);

@@ -1,16 +1,3 @@
-/**
- * WebSocket connection service
- *
- * Manages the connection to the Squire server, handles
- * reconnection with exponential backoff, and routes
- * incoming messages to the store.
- *
- * Server protocol:
- *   1. system.connected (single JSON object) → client ID
- *   2. replay events (JSON array) → batch state hydration
- *   3. live events (single JSON objects) → incremental updates
- */
-
 import { BehaviorSubject, type Observable } from "rxjs";
 import type { DomainEvent, SystemClientListPayload } from "@types";
 import { eventSchema } from "@schemas";
@@ -51,17 +38,10 @@ export class ConnectionService {
         return this._state$.value;
     }
 
-    /**
-     * Bind to the store after creation.
-     * Breaks the circular dependency between store and connection.
-     */
     bindStore(store: AppStore): void {
         this.store = store;
     }
 
-    /**
-     * Open WebSocket connection. No-ops if already connected.
-     */
     connect(): void {
         if (
             this._state$.value === "connected" ||
@@ -96,9 +76,6 @@ export class ConnectionService {
         };
     }
 
-    /**
-     * Send an event to the server.
-     */
     send(event: DomainEvent): void {
         if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
             logger.warn("Cannot send — not connected", { type: event.type });
@@ -108,9 +85,6 @@ export class ConnectionService {
         this.ws.send(JSON.stringify(event));
     }
 
-    /**
-     * Close the connection without triggering reconnect.
-     */
     disconnect(): void {
         if (this.reconnectTimer) {
             clearTimeout(this.reconnectTimer);
@@ -125,8 +99,6 @@ export class ConnectionService {
 
         this._state$.next("disconnected");
     }
-
-    // -- Private --
 
     private handleMessage(raw: string): void {
         if (!this.store) {
@@ -180,7 +152,6 @@ export class ConnectionService {
             return;
         }
 
-        // system.connected — not in the domain schema
         if (event.type === "system.connected") {
             const payload = event.payload as { clientId: string };
             this.store.setClientId(payload.clientId);
@@ -188,7 +159,6 @@ export class ConnectionService {
             return;
         }
 
-        // system.client_list — pass through to event bus
         if (event.type === "system.client_list") {
             this.store.eventBus.emit({
                 type: "system.client_list",
@@ -198,7 +168,6 @@ export class ConnectionService {
             return;
         }
 
-        // Domain events — validate with Zod
         const result = eventSchema.safeParse(event);
 
         if (!result.success) {

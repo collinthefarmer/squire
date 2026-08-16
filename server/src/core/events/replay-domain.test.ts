@@ -108,7 +108,7 @@ describe("ReplayDomain", () => {
 
             const payload = events[0].payload as Record<string, unknown>;
             expect(payload.position).toEqual({ x: 100, y: 200 });
-            expect(payload.scale).toBe(1.0); // Unchanged — not in fold event
+            expect(payload.scale).toBe(1.0);
         });
 
         test("should skip undefined fields in fold", () => {
@@ -129,13 +129,12 @@ describe("ReplayDomain", () => {
                 }),
             );
 
-            // Fold event has scale but not position
             domain.update(
                 makeEvent("thing.update", { id: "a", scale: 2.0 }),
             );
 
             const payload = domain.getReplayEvents()[0].payload as Record<string, unknown>;
-            expect(payload.position).toEqual({ x: 0, y: 0 }); // Unchanged
+            expect(payload.position).toEqual({ x: 0, y: 0 });
             expect(payload.scale).toBe(2.0);
         });
 
@@ -178,7 +177,6 @@ describe("ReplayDomain", () => {
                     folds: {
                         "thing.complex": {
                             transform: (sequence, trigger) => {
-                                // Custom: append trigger event to sequence
                                 return [...sequence, trigger];
                             },
                         },
@@ -276,7 +274,7 @@ describe("ReplayDomain", () => {
             domain.update(makeEvent("thing.tick", { id: "a", t: 3 }));
 
             const events = domain.getReplayEvents();
-            expect(events).toHaveLength(4); // create + 3 ticks
+            expect(events).toHaveLength(4);
             expect(events[0].type).toBe("thing.create");
             expect(events[1].type).toBe("thing.tick");
             expect(events[3].type).toBe("thing.tick");
@@ -341,7 +339,6 @@ describe("ReplayDomain", () => {
                 "thing.create": {
                     removes: [],
                     replayTransform: (sequence) => {
-                        // Add a marker to each event
                         return sequence.map((e) => ({
                             ...e,
                             payload: {
@@ -389,7 +386,6 @@ describe("ReplayDomain", () => {
             domain.update(makeEvent("thing.create", { id: "a" }));
             domain.update(makeEvent("thing.unknown", { id: "a" }));
 
-            // Unknown event should be ignored, entity still present
             expect(domain.getReplayEvents()).toHaveLength(1);
         });
 
@@ -427,10 +423,8 @@ describe("ReplayDomain", () => {
             domain.update(makeEvent("thing.log", { id: "a", msg: "bye" }));
 
             const events = domain.getReplayEvents();
-            // create (with folded position) + config (replace) + 2x log (append) = 4
             expect(events).toHaveLength(4);
 
-            // Creation should have folded position
             const creation = events[0];
             expect((creation.payload as Record<string, unknown>).position).toEqual({ x: 50 });
         });

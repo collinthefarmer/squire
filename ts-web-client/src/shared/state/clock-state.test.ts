@@ -26,7 +26,6 @@ describe("clock-state computation helpers", () => {
                 "t1",
                 { duration: 60000, running: true, startedAt: 1000 },
             ]);
-            // now=11000, real elapsed=10000, scale=1 → remaining = 60000 - 0 - 10000 = 50000
             expect(getRemainingTime(clocks.get(clockId("t1"))!, 11000)).toBe(
                 50000,
             );
@@ -43,8 +42,6 @@ describe("clock-state computation helpers", () => {
                     scaleAtStart: 2.0,
                 },
             ]);
-            // now=11000, real elapsed=10000, scale=2 → game elapsed=20000
-            // remaining = 60000 - 0 - 20000 = 40000
             expect(getRemainingTime(clocks.get(clockId("t1"))!, 11000)).toBe(
                 40000,
             );
@@ -60,7 +57,6 @@ describe("clock-state computation helpers", () => {
                 "t1",
                 { duration: 1000, running: true, startedAt: 0 },
             ]);
-            // now=999999 → way past duration
             expect(getRemainingTime(clocks.get(clockId("t1"))!, 999999)).toBe(
                 0,
             );
@@ -142,7 +138,7 @@ describe("clock-state event reducers", () => {
                     },
                     metadata: makeMetadata(5000),
                 },
-                2.0, // currentScale
+                2.0,
             );
 
             const clock = result.get(clockId("t1"))!;
@@ -189,7 +185,7 @@ describe("clock-state event reducers", () => {
             const result = applyClockPause(clocks, {
                 type: "ui.clock.pause",
                 payload: { id: clockId("t1") },
-                metadata: makeMetadata(11000), // 10 seconds later
+                metadata: makeMetadata(11000),
             });
 
             const clock = result.get(clockId("t1"))!;
@@ -213,10 +209,9 @@ describe("clock-state event reducers", () => {
             const result = applyClockPause(clocks, {
                 type: "ui.clock.pause",
                 payload: { id: clockId("t1") },
-                metadata: makeMetadata(6000), // 5 seconds real time
+                metadata: makeMetadata(6000),
             });
 
-            // 5s real * 2x scale = 10s game time
             expect(result.get(clockId("t1"))!.elapsed).toBe(10000);
         });
     });
@@ -293,11 +288,11 @@ describe("clock-state event reducers", () => {
                 },
             ]);
 
-            const now = 6000; // 5s real time
+            const now = 6000;
             const result = applyTimeScaleChange(clocks, 2.0, now);
 
             const clock = result.get(clockId("t1"))!;
-            expect(clock.elapsed).toBe(5000); // 5s * 1.0 old scale
+            expect(clock.elapsed).toBe(5000);
             expect(clock.startedAt).toBe(now);
             expect(clock.scaleAtStart).toBe(2.0);
         });
@@ -309,7 +304,7 @@ describe("clock-state event reducers", () => {
             ]);
 
             const result = applyTimeScaleChange(clocks, 2.0);
-            expect(result.get(clockId("t1"))!.scaleAtStart).toBe(1.0); // Unchanged
+            expect(result.get(clockId("t1"))!.scaleAtStart).toBe(1.0);
         });
 
         test("should not affect clocks that don't respect time scale", () => {
@@ -323,7 +318,7 @@ describe("clock-state event reducers", () => {
             ]);
 
             const result = applyTimeScaleChange(clocks, 2.0, 6000);
-            expect(result.get(clockId("t1"))!.scaleAtStart).toBe(1.0); // Unchanged
+            expect(result.get(clockId("t1"))!.scaleAtStart).toBe(1.0);
         });
 
         test("should skip when scale hasn't changed", () => {
@@ -338,7 +333,7 @@ describe("clock-state event reducers", () => {
             ]);
 
             const result = applyTimeScaleChange(clocks, 2.0, 6000);
-            expect(result.get(clockId("t1"))!.elapsed).toBe(0); // No accumulation
+            expect(result.get(clockId("t1"))!.elapsed).toBe(0);
         });
     });
 });

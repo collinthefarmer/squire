@@ -9,9 +9,6 @@ import { Logger, extractErrorDetail } from "@utils/logger";
 const PUBLIC_DIR = "public";
 const logger = new Logger("AssetsListHandler");
 
-/**
- * List all audio assets
- */
 export const listAudioAssets: RouteHandler = async () => {
     const audioDir = `${PUBLIC_DIR}/audio`;
 
@@ -34,9 +31,6 @@ export const listAudioAssets: RouteHandler = async () => {
     }
 };
 
-/**
- * List all image assets with dimensions
- */
 export const listImageAssets: RouteHandler = async () => {
     const imagesDir = `${PUBLIC_DIR}/images`;
 
@@ -76,9 +70,6 @@ export const listImageAssets: RouteHandler = async () => {
     }
 };
 
-/**
- * List all font assets
- */
 export const listFontAssets: RouteHandler = async () => {
     const fontsDir = `${PUBLIC_DIR}/fonts`;
 

@@ -1,13 +1,5 @@
 import type { ServerWebSocket } from "bun";
 
-// Core type definitions
-
-/**
- * Branded type utility — prevents cross-domain ID mixing at compile time.
- * A branded string is still a string at runtime, but TypeScript treats
- * ChannelId, LayerId, and TrackId as incompatible with each other and
- * with plain strings.
- */
 type Brand<T, B extends string> = T & { readonly __brand: B };
 
 export type ChannelId = Brand<string, "ChannelId">;
@@ -16,34 +8,26 @@ export type TrackId = Brand<string, "TrackId">;
 export type ClockId = Brand<string, "ClockId">;
 export type ImageRef = Brand<string, "ImageRef">;
 
-/** Create a ChannelId from a plain string */
 export function channelId(s: string): ChannelId {
     return s as ChannelId;
 }
 
-/** Create a LayerId from a plain string */
 export function layerId(s: string): LayerId {
     return s as LayerId;
 }
 
-/** Create a TrackId from a plain string */
 export function trackId(s: string): TrackId {
     return s as TrackId;
 }
 
-/** Create a ClockId from a plain string */
 export function clockId(s: string): ClockId {
     return s as ClockId;
 }
 
-/** Create an ImageRef from a plain string */
 export function imageRef(s: string): ImageRef {
     return s as ImageRef;
 }
 
-/**
- * Base event structure
- */
 export interface Event<T extends string = string, P = unknown> {
     type: T;
     payload: P;
@@ -58,13 +42,6 @@ export interface EventMetadata {
     priority?: "low" | "normal" | "high";
 }
 
-/**
- * Audio effect types — discriminated union based on effect type string.
- *
- * Each variant specifies the exact parameters that effect requires.
- * The three built-in effects (reverb, chorus, distortion) are modeled
- * after the Web Audio API node graph in effect-definitions.ts.
- */
 export type AudioEffect =
     | { type: "reverb"; params: { decay: number; mix: number } }
     | { type: "chorus"; params: { rate: number; depth: number; mix: number } }
@@ -72,9 +49,6 @@ export type AudioEffect =
 
 export type AudioEffectType = AudioEffect["type"];
 
-/**
- * Audio event types
- */
 export interface AudioPlayPayload {
     channel: ChannelId;
     trackId?: TrackId;
@@ -123,9 +97,6 @@ export type AudioEvent =
     | AudioLoopEvent
     | AudioChannelEffectsEvent;
 
-/**
- * Audio state
- */
 export interface AudioTrackState {
     id: TrackId;
     source: {
@@ -152,16 +123,8 @@ export interface AudioState {
     masterVolume: number;
 }
 
-/**
- * Union of all domain event types.
- *
- * Used by the store's routeToReducer for exhaustive type narrowing.
- */
 export type DomainEvent = AudioEvent | ImageEvent | ClockEvent | TimeEvent;
 
-/**
- * System events — server-originated, not validated through eventSchema
- */
 export interface SystemConnectedPayload {
     clientId: string;
 }
@@ -178,17 +141,11 @@ export interface SystemClientListPayload {
     displays: ClientInfo[];
 }
 
-/**
- * WebSocket data attached to each connection
- */
 export interface WebSocketData {
     clientId: string;
     clientType: "master" | "display";
 }
 
-/**
- * Client registry
- */
 export interface ConnectedClient {
     id: string;
     type: "master" | "display";
@@ -199,10 +156,6 @@ export interface ConnectedClient {
 export interface ClientsState {
     clients: ReadonlyMap<string, ConnectedClient>;
 }
-
-/**
- * Image/Visual event types
- */
 
 export type AspectRatioMode =
     | "cover"
@@ -219,22 +172,16 @@ export type TransitionType =
     | "cut";
 
 export interface ImagePosition {
-    x: string | number; // "center", "left", "right", or pixel/percentage value
-    y: string | number; // "center", "top", "bottom", or pixel/percentage value
+    x: string | number;
+    y: string | number;
 }
 
 export interface ImageTransition {
     type: TransitionType;
-    duration: number; // milliseconds
-    easing?: string; // CSS easing function
+    duration: number;
+    easing?: string;
 }
 
-/**
- * Image effect types — discriminated union.
- *
- * Image effects map to CSS filter functions applied during canvas
- * rendering. Each variant declares its required parameters.
- */
 export type ImageEffect =
     | { type: "blur"; params: { radius: number } }
     | { type: "glow"; params: { intensity: number } }
@@ -250,8 +197,8 @@ export interface ImageSetPayload {
     aspectRatio: AspectRatioMode;
     position?: ImagePosition;
     transition?: ImageTransition;
-    scale?: number; // Initial scale factor (defaults to 1.0)
-    rotation?: number; // Initial rotation in degrees (defaults to 0)
+    scale?: number;
+    rotation?: number;
 }
 
 export interface ImageClearPayload {
@@ -263,19 +210,19 @@ export interface ImageTransformPayload {
     layer: LayerId;
     position?: ImagePosition;
     scale?: number;
-    rotation?: number; // degrees
+    rotation?: number;
 }
 
 export interface ImageEffectPayload {
     layer: LayerId;
     effects: ImageEffect[];
-    replace: boolean; // If true, replace all effects; if false, add/merge
+    replace: boolean;
 }
 
 export interface ImageLayerConfigPayload {
     layer: LayerId;
     blendMode?: BlendMode;
-    opacity?: number; // 0.0 to 1.0
+    opacity?: number;
     zIndex?: number;
     visible?: boolean;
 }
@@ -299,9 +246,6 @@ export type ImageEvent =
     | ImageEffectEvent
     | ImageLayerConfigEvent;
 
-/**
- * Image layer state
- */
 export interface ImageLayerState {
     id: LayerId;
     imageRef: ImageRef | null;
@@ -320,28 +264,20 @@ export interface ImageState {
     layers: ReadonlyMap<LayerId, ImageLayerState>;
 }
 
-/**
- * Clock event types
- *
- * Lifecycle events for countdown clocks. The server relays these
- * without managing clock time — clients compute remaining time
- * independently from event timestamps.
- */
-
 export type ClockVisibility = "always" | "hidden" | "dm-only";
 export type ClockCompletionBehavior = "persist" | "auto-hide" | "auto-destroy";
 
 export interface ClockCreatePayload {
     id: ClockId;
-    duration: number; // total duration in ms
-    autoStart?: boolean; // start immediately on create
-    position?: ImagePosition; // reuses image position format
+    duration: number;
+    autoStart?: boolean;
+    position?: ImagePosition;
     zIndex?: number;
-    scale?: number; // display scale multiplier (default 1.0)
-    font?: string; // font family name (default "Courier New")
-    respectTimeScale?: boolean; // default true
-    visibility?: ClockVisibility; // default "always"
-    onComplete?: ClockCompletionBehavior; // default "persist"
+    scale?: number;
+    font?: string;
+    respectTimeScale?: boolean;
+    visibility?: ClockVisibility;
+    onComplete?: ClockCompletionBehavior;
 }
 
 export interface ClockStartPayload {
@@ -354,7 +290,7 @@ export interface ClockPausePayload {
 
 export interface ClockAdjustPayload {
     id: ClockId;
-    delta: number; // ms to add (positive) or remove (negative)
+    delta: number;
 }
 
 export interface ClockDestroyPayload {
@@ -385,10 +321,6 @@ export type ClockEvent =
     | ClockDestroyEvent
     | ClockUpdateEvent;
 
-/**
- * Time-scale event types
- */
-
 export interface TimeScaleChangedPayload {
     scale: number;
 }
@@ -400,19 +332,12 @@ export type TimeScaleChangedEvent = Event<
 
 export type TimeEvent = TimeScaleChangedEvent;
 
-/**
- * Application state
- */
 export interface ApplicationState {
     audio?: AudioState;
     clients?: ClientsState;
     image?: ImageState;
     time?: { scale: number };
 }
-
-/**
- * Asset catalog types — shapes returned by /api/assets/* endpoints.
- */
 
 export interface ImageAsset {
     name: ImageRef;
@@ -433,9 +358,6 @@ export interface FontAsset {
     url: string;
 }
 
-/**
- * Resolved dimensions from a loaded image element.
- */
 export interface ImageDimensions {
     naturalWidth: number;
     naturalHeight: number;

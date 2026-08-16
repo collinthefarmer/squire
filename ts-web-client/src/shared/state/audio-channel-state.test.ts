@@ -76,7 +76,7 @@ describe("audio-channel-state reducers", () => {
 
             const result = applyAudioPlay(channels, playEvent({ volume: 0.8 }));
 
-            expect(result.get(CH_MUSIC)!.volume).toBe(0.5); // Preserved
+            expect(result.get(CH_MUSIC)!.volume).toBe(0.5);
             expect(result.get(CH_MUSIC)!.tracks.size).toBe(1);
         });
 

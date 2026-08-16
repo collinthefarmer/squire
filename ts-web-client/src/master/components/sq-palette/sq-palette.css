@@ -22,8 +22,6 @@
     touch-action: none;
 }
 
-/* -- Top reel (minimap) -- */
-
 .reel {
     height: calc(48px * var(--panel-scale, 1));
     flex-shrink: 0;
@@ -63,8 +61,6 @@
     outline: 2px solid rgba(233, 69, 96, 0.9);
     outline-offset: -1px;
 }
-
-/* -- Bottom browser (single image scroll) -- */
 
 .browser {
     flex: 1;

@@ -64,12 +64,12 @@ describe("LayerService", () => {
 
         const seen: unknown[] = [];
         service.layer$(A).subscribe((v) => seen.push(v));
-        expect(seen).toHaveLength(1); // replayed current A
+        expect(seen).toHaveLength(1);
 
-        store.applyEvent(transformEvent(B, 2)); // a different layer changed
-        expect(seen).toHaveLength(1); // A untouched → no re-emit
+        store.applyEvent(transformEvent(B, 2));
+        expect(seen).toHaveLength(1);
 
-        store.applyEvent(transformEvent(A, 2)); // A itself changed
+        store.applyEvent(transformEvent(A, 2));
         expect(seen).toHaveLength(2);
     });
 
@@ -92,11 +92,10 @@ describe("LayerService", () => {
 
         store.applyEvent(setEvent(A));
         store.applyEvent(setEvent(B));
-        store.applyEvent(transformEvent(A, 2)); // same key set → no new emission
+        store.applyEvent(transformEvent(A, 2));
         store.applyEvent(clearEvent(A));
 
         expect(ids.at(-1)).toEqual([B]);
-        // [] , [A] , [A,B] , [B]  — the transform did not add an emission
         expect(ids).toHaveLength(4);
     });
 });

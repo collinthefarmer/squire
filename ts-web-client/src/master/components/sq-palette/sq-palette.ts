@@ -131,8 +131,6 @@ export class SqPalette extends BaseComponent {
         `;
     }
 
-    // -- Handlers --
-
     private handleBrowserScroll = (): void => {
         if (!this.browserEl || !this.reelEl || this._images.length <= 1) return;
 
@@ -180,11 +178,6 @@ export class SqPalette extends BaseComponent {
         }));
     }
 
-    /**
-     * On-screen centre and side of the tapped preview image, in client
-     * px — the rectangle the reified layer should land on. Null if the
-     * element can't be found (the caller falls back to the tap point).
-     */
     private measurePreview(index: number): { cx: number; cy: number; size: number } | null {
         const img = this.browserEl?.querySelectorAll<HTMLImageElement>(".slide img")[index];
         if (!img) return null;

@@ -1,11 +1,3 @@
-/**
- * Pure reducer functions for image layer state
- *
- * Each function takes the current layer map and an event payload,
- * returning a new map. Used by both display and master visual services
- * to keep event→state logic DRY and testable.
- */
-
 import { setInMap, updateInMap, removeFromMap } from "./state-helpers";
 import type {
     ImageLayerState,
@@ -29,12 +21,6 @@ const DEFAULT_LAYER: Omit<
     effects: [],
 };
 
-/**
- * Apply a visual.image.set event.
- *
- * Preserves existing layer properties (opacity, effects, etc.) when
- * changing images. Creates a new layer with defaults if none exists.
- */
 export function applyImageSet(
     layers: Map<LayerId, ImageLayerState>,
     event: ImageSetEvent,
@@ -64,9 +50,6 @@ export function applyImageSet(
     return setInMap(layers, layer, state);
 }
 
-/**
- * Apply a visual.image.clear event.
- */
 export function applyImageClear(
     layers: Map<LayerId, ImageLayerState>,
     event: ImageClearEvent,
@@ -74,11 +57,6 @@ export function applyImageClear(
     return removeFromMap(layers, event.payload.layer);
 }
 
-/**
- * Apply a visual.image.transform event.
- *
- * Selectively updates position, scale, and rotation.
- */
 export function applyImageTransform(
     layers: Map<LayerId, ImageLayerState>,
     event: ImageTransformEvent,
@@ -102,11 +80,6 @@ export function applyImageTransform(
     });
 }
 
-/**
- * Apply a visual.image.effect event.
- *
- * Merges effects into existing array or replaces them entirely.
- */
 export function applyImageEffect(
     layers: Map<LayerId, ImageLayerState>,
     event: ImageEffectEvent,
@@ -121,11 +94,6 @@ export function applyImageEffect(
     });
 }
 
-/**
- * Apply a visual.image.layer_config event.
- *
- * Selectively updates blend mode, opacity, z-index, and visibility.
- */
 export function applyImageLayerConfig(
     layers: Map<LayerId, ImageLayerState>,
     event: ImageLayerConfigEvent,

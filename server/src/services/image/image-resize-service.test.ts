@@ -2,19 +2,14 @@ import { test, expect, describe, beforeEach, afterEach, mock } from "bun:test";
 import { ImageResizeService } from "./image-resize-service";
 import { existsSync, mkdirSync } from "fs";
 
-// Store originals so we can restore after each test
 const originalBunFile = Bun.file;
 const originalBunWrite = Bun.write;
 
-// Shape of the minimal Bun.file stand-in these tests hand back. Annotating the
-// mock factories with this gives inference an anchor, so `exists` no longer
-// collapses into TS7023 circular-return-type territory.
 type MockBunFile = {
     exists: () => Promise<boolean>;
     arrayBuffer?: () => Promise<ArrayBufferLike>;
 };
 
-// Mock imgkit resize
 mock.module("imgkit", () => ({
     resize: mock(async (_buf: Buffer, _opts: Record<string, unknown>) => {
         return Buffer.from("fake-resized-image-data");
@@ -25,7 +20,6 @@ describe("ImageResizeService", () => {
     let service: ImageResizeService;
 
     beforeEach(() => {
-        // Ensure cache dir exists so constructor doesn't fail
         if (!existsSync("public/.thumbs")) {
             mkdirSync("public/.thumbs", { recursive: true });
         }
@@ -33,7 +27,6 @@ describe("ImageResizeService", () => {
     });
 
     afterEach(() => {
-        // Restore Bun globals
         Object.defineProperty(Bun, "file", { value: originalBunFile, writable: true });
         Object.defineProperty(Bun, "write", { value: originalBunWrite, writable: true });
     });
@@ -65,7 +58,6 @@ describe("ImageResizeService", () => {
         });
 
         test("should accept width at lower boundary (16)", async () => {
-            // Mock: no cache, source exists
             Object.defineProperty(Bun, "file", {
                 value: mock((path: string): MockBunFile => {
                     if (path.includes(".thumbs")) {
@@ -215,7 +207,6 @@ describe("ImageResizeService", () => {
                     if (path.includes(".thumbs")) {
                         return { exists: async () => false };
                     }
-                    // Source file does not exist
                     return { exists: async () => false };
                 }),
                 writable: true,
@@ -251,7 +242,6 @@ describe("ImageResizeService", () => {
 
             await service.getResizedImage("image.png", 400, 300);
 
-            // The cache path should contain the cache key 400x300
             const cacheLookup = filePaths.find((p) => p.includes(".thumbs"));
             expect(cacheLookup).toContain("400x300");
         });

@@ -7,17 +7,10 @@ import type {
 } from "@types";
 import { trackId } from "@types";
 
-/**
- * Generate a unique track ID
- */
 export function generateTrackId(): TrackId {
     return trackId(`track-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`);
 }
 
-/**
- * Get an existing channel or create a new one with the given volume.
- * Returns a new object with a copied tracks map (safe for mutation).
- */
 export function getOrCreateChannel(
     channels: ReadonlyMap<ChannelId, AudioChannelState>,
     channelId: ChannelId,
@@ -32,10 +25,6 @@ export function getOrCreateChannel(
     return { id: channelId, tracks: new Map<TrackId, AudioTrackState>(), volume, effects: [] };
 }
 
-/**
- * Update tracks matching a trackId (or all tracks if trackId is undefined).
- * Returns a new Map.
- */
 export function updateTracksConditional(
     tracks: ReadonlyMap<TrackId, AudioTrackState>,
     targetTrackId: TrackId | undefined,
@@ -52,9 +41,6 @@ export function updateTracksConditional(
     return updated;
 }
 
-/**
- * Remove a track from a channel. Returns the updated channel.
- */
 export function removeTrack(
     channel: AudioChannelState,
     targetTrackId: TrackId,
@@ -64,16 +50,10 @@ export function removeTrack(
     return { ...channel, tracks };
 }
 
-/**
- * Check if a channel has no tracks.
- */
 export function isChannelEmpty(channel: AudioChannelState): boolean {
     return channel.tracks.size === 0;
 }
 
-/**
- * Check if any track in the channel is currently playing.
- */
 export function hasAnyPlaying(channel: AudioChannelState): boolean {
     for (const track of channel.tracks.values()) {
         if (track.playing) {
@@ -83,9 +63,6 @@ export function hasAnyPlaying(channel: AudioChannelState): boolean {
     return false;
 }
 
-/**
- * Create a default AudioTrackState for a new play event.
- */
 export function createTrackState(
     id: TrackId,
     source: { type: "file" | "stream" | "live"; ref: string },

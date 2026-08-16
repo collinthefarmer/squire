@@ -1,11 +1,3 @@
-/**
- * Built-in effect chain presets
- *
- * Each preset defines a label and an ordered array of effects.
- * Effect order matters — later effects process the output of
- * earlier ones.
- */
-
 import type { AudioEffect } from "@types";
 
 export interface EffectPreset {

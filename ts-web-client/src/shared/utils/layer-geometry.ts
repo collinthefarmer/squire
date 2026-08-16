@@ -1,9 +1,3 @@
-/**
- * Geometry helpers shared by anything positioned on the display
- * stage — image layers and clocks alike. Pure `state → CSS` maps;
- * no DOM, no side effects.
- */
-
 import type { ImagePosition } from "@types";
 
 export function resolveX(x: ImagePosition["x"]): Record<string, string> {

@@ -47,7 +47,6 @@ describe("sustain", () => {
             300,
         );
 
-        // 400 is within 300ms of the second true; 600 is not.
         expect(seen.map((f) => f.held)).toEqual([true, true, true, false]);
     });
 
@@ -91,7 +90,6 @@ describe("sustain", () => {
 
         source.next({ timestamp: 0, hot: true });
 
-        // A later subscriber starts cold — it never saw the true frame.
         const second: boolean[] = [];
         piped.subscribe((f) => second.push(f.held));
 
@@ -103,7 +101,6 @@ describe("sustain", () => {
 });
 
 describe("Recognizer.pipe", () => {
-    /** Drives a grab to a claim and returns its (piped) event stream. */
     function claimGrab(windowMs: number) {
         const added$ = new Subject<PointerStream>();
         const p1 = fakePointer(1, { x: 0, y: 0 });
@@ -120,7 +117,7 @@ describe("Recognizer.pipe", () => {
             .recognize([p1.stream], added$)
             .subscribe((r) => seen.push(r));
 
-        p1.moveTo(20, 0, 0); // claim on one finger
+        p1.moveTo(20, 0, 0);
 
         const events: (GrabEvent & { reshaping: boolean })[] = [];
         gestureOf(seen[0]!).subscribe((e) => events.push(e));
@@ -135,19 +132,16 @@ describe("Recognizer.pipe", () => {
 
         const p2 = fakePointer(2, { x: 100, y: 0 });
         added$.next(p2.stream);
-        p2.moveTo(140, 0, 100); // spread 80 → 120
+        p2.moveTo(140, 0, 100);
 
         expect(events.at(-1)!.scaling).toBe(true);
         expect(events.at(-1)!.reshaping).toBe(true);
 
-        // The second finger lifts: the grab rebases, so `scaling` falls
-        // away at once and the window is what carries the flag on.
         p2.lift(140, 0, "up", 150);
         p1.moveTo(30, 0, 200);
         expect(events.at(-1)!.scaling).toBe(false);
         expect(events.at(-1)!.reshaping).toBe(true);
 
-        // 400ms past the last scaling frame, the window has closed.
         p1.moveTo(40, 0, 500);
         expect(events.at(-1)!.reshaping).toBe(false);
     });
@@ -159,8 +153,6 @@ describe("Recognizer.pipe", () => {
         p2.moveTo(140, 0, 100);
         expect(first.events.at(-1)!.reshaping).toBe(true);
 
-        // A second gesture claimed while the first one's window would
-        // still be open sees none of it.
         const second = claimGrab(300);
         expect(second.events.at(-1)!.reshaping).toBe(false);
     });

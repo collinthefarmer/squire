@@ -12,9 +12,6 @@ import type { RouteHandler } from "@core/http/router";
 
 const logger = new Logger("AssetsUpload");
 
-/**
- * Upload audio file
- */
 export const uploadAudioAsset: RouteHandler = async (req) => {
     const contentType = req.headers.get("content-type");
     if (!contentType?.includes("multipart/form-data")) {
@@ -65,9 +62,6 @@ export const uploadAudioAsset: RouteHandler = async (req) => {
     }
 };
 
-/**
- * Upload image file
- */
 export const uploadImageAsset: RouteHandler = async (req) => {
     const contentType = req.headers.get("content-type");
     if (!contentType?.includes("multipart/form-data")) {

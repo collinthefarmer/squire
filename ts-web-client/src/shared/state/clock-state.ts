@@ -1,13 +1,3 @@
-/**
- * Client-side clock state, computation, and event reducers
- *
- * Shared between display and master clients. Clocks compute
- * remaining time locally from lifecycle event timestamps.
- *
- * Reducers follow the apply{Domain}{Action} convention
- * established by layer-state.ts.
- */
-
 import { setInMap, updateInMap, removeFromMap } from "./state-helpers";
 import type {
     ClockId,
@@ -22,9 +12,6 @@ import type {
     ClockCompletionBehavior,
 } from "@types";
 
-/**
- * Client-side clock state derived from lifecycle events
- */
 export interface ClockState {
     id: ClockId;
     duration: number;
@@ -37,7 +24,6 @@ export interface ClockState {
     scale: number;
     font: string;
 
-    // V2 fields
     respectTimeScale: boolean;
     scaleAtStart: number;
     visibility: ClockVisibility;
@@ -45,21 +31,8 @@ export interface ClockState {
     completed: boolean;
 }
 
-/**
- * Default display-space dimensions for clock overlays
- */
 export const CLOCK_DISPLAY = { width: 200, height: 60 } as const;
 
-// -- Computation helpers --
-
-/**
- * Compute remaining time for a clock.
- *
- * When respectTimeScale is true and the clock is running,
- * elapsed real time is multiplied by scaleAtStart to produce
- * game-time elapsed. Scale changes mid-run require an internal
- * pause+resume cycle to capture the new scale.
- */
 export function getRemainingTime(
     clock: ClockState,
     now: number = Date.now(),
@@ -80,9 +53,6 @@ export function getRemainingTime(
     return Math.max(0, clock.duration - clock.elapsed - runningElapsed);
 }
 
-/**
- * Format remaining milliseconds as H:MM:SS, M:SS, or SS
- */
 export function formatTime(remainingMs: number): string {
     const totalSeconds = Math.ceil(remainingMs / 1000);
     const hours = Math.floor(totalSeconds / 3600);
@@ -100,9 +70,6 @@ export function formatTime(remainingMs: number): string {
     return String(seconds);
 }
 
-/**
- * Compute urgency ratio (0 = full time, 1 = no time left)
- */
 export function getUrgency(
     clock: ClockState,
     now: number = Date.now(),
@@ -116,12 +83,6 @@ export function getUrgency(
     return 1 - remaining / clock.duration;
 }
 
-/**
- * Apply a time-scale change to all running clocks that respect it.
- *
- * Performs an internal pause+resume: accumulates elapsed game time
- * at the old scale, then records the new scale for future computation.
- */
 export function applyTimeScaleChange(
     clocks: Map<ClockId, ClockState>,
     newScale: number,
@@ -138,13 +99,10 @@ export function applyTimeScaleChange(
             continue;
         }
 
-        // Skip if scale hasn't actually changed (e.g., during replay
-        // where the time event and clock create both carry the same scale)
         if (clock.scaleAtStart === newScale) {
             continue;
         }
 
-        // Accumulate elapsed game time at the old scale
         const realElapsed = now - clock.startedAt;
         const gameElapsed = realElapsed * clock.scaleAtStart;
 
@@ -159,13 +117,6 @@ export function applyTimeScaleChange(
     return updated;
 }
 
-// -- Event reducers --
-
-/**
- * Apply a ui.clock.create event.
- *
- * Always creates a fresh clock. Use ui.clock.update for mutations.
- */
 export function applyClockCreate(
     clocks: Map<ClockId, ClockState>,
     event: ClockCreateEvent,
@@ -206,9 +157,6 @@ export function applyClockCreate(
     return setInMap(clocks, id, clock);
 }
 
-/**
- * Apply a ui.clock.start event.
- */
 export function applyClockStart(
     clocks: Map<ClockId, ClockState>,
     event: ClockStartEvent,
@@ -223,12 +171,6 @@ export function applyClockStart(
     }));
 }
 
-/**
- * Apply a ui.clock.pause event.
- *
- * Accumulates the running interval into elapsed time,
- * accounting for time scale if applicable.
- */
 export function applyClockPause(
     clocks: Map<ClockId, ClockState>,
     event: ClockPauseEvent,
@@ -254,11 +196,6 @@ export function applyClockPause(
     });
 }
 
-/**
- * Apply a ui.clock.adjust event.
- *
- * Adds delta (positive or negative) to the total duration.
- */
 export function applyClockAdjust(
     clocks: Map<ClockId, ClockState>,
     event: ClockAdjustEvent,
@@ -269,9 +206,6 @@ export function applyClockAdjust(
     }));
 }
 
-/**
- * Apply a ui.clock.destroy event.
- */
 export function applyClockDestroy(
     clocks: Map<ClockId, ClockState>,
     event: ClockDestroyEvent,
@@ -279,12 +213,6 @@ export function applyClockDestroy(
     return removeFromMap(clocks, event.payload.id);
 }
 
-/**
- * Apply a ui.clock.update event.
- *
- * Selectively updates position, zIndex, and visibility
- * without touching timing state.
- */
 export function applyClockUpdate(
     clocks: Map<ClockId, ClockState>,
     event: ClockUpdateEvent,

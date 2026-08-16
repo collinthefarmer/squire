@@ -11,18 +11,9 @@ import type {
 } from "@types";
 import type { ClockState } from "@state/clock-state";
 
-/**
- * Shared test data factories.
- *
- * Follow the make{Entity}(overrides?) convention — returns a valid default
- * with optional partial overrides.
- */
-
 export function makeMetadata(timestamp: number = Date.now()): EventMetadata {
     return { timestamp, source: "test" };
 }
-
-// -- Audio --
 
 export function makeTrack(
     overrides?: Partial<AudioTrackState>,
@@ -64,8 +55,6 @@ export function makeChannels(
     return map;
 }
 
-// -- Image --
-
 export function makeLayer(
     overrides?: Partial<ImageLayerState>,
 ): ImageLayerState {
@@ -96,8 +85,6 @@ export function makeLayers(
 
     return map;
 }
-
-// -- Clock --
 
 export function makeClock(overrides?: Partial<ClockState>): ClockState {
     return {

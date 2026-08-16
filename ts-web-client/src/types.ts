@@ -1,10 +1,3 @@
-/**
- * Client-side type definitions
- *
- * Re-exports server types and adds client-specific types
- */
-
-// Re-export server types for use in client
 export type {
     Event,
     EventMetadata,
@@ -70,16 +63,8 @@ export type {
     ImageResizeOptions,
 } from "../../server/src/types";
 
-// Re-export branded ID creator functions
 export { channelId, layerId, trackId, clockId, imageRef } from "../../server/src/types";
 
-/**
- * Client-specific types
- */
-
-/**
- * Audio channel state for client-side rendering
- */
 export interface AudioChannelRenderState {
     id: string;
     playing: boolean;
@@ -87,9 +72,6 @@ export interface AudioChannelRenderState {
     sourceRef: string;
 }
 
-/**
- * Visual layer state for client-side rendering
- */
 export interface VisualLayerRenderState {
     id: string;
     imageRef: string | null;

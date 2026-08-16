@@ -109,13 +109,13 @@ describe("direction", () => {
     });
 
     test("matchesDirection — custom threshold narrows cone", () => {
-        const tight = Math.cos(Math.PI / 8); // 22.5°
+        const tight = Math.cos(Math.PI / 8);
         expect(matchesDirection({ x: 3, y: 10 }, { x: 0, y: 1 }, tight)).toBe(true);
         expect(matchesDirection({ x: 5, y: 5 }, { x: 0, y: 1 }, tight)).toBe(false);
     });
 
     test("matchesDirection — custom threshold widens cone", () => {
-        const wide = Math.cos(Math.PI / 3); // 60°
+        const wide = Math.cos(Math.PI / 3);
         expect(matchesDirection({ x: 8, y: 10 }, { x: 0, y: 1 }, wide)).toBe(true);
     });
 });

@@ -33,13 +33,6 @@ import { Logger } from "@utils/logger";
 
 const logger = new Logger("AudioService");
 
-/**
- * Audio service handles audio playback events
- *
- * Subscribes to EventStore for audio events and maintains
- * a materialized view in StateStore for quick lookups.
- * Supports multiple simultaneous tracks per channel.
- */
 export class AudioService {
     constructor(
         private eventStore: EventStore,

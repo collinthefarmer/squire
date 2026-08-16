@@ -1,17 +1,3 @@
-/**
- * Per-pointer lifecycle streams from Pointer Events.
- *
- * Each pointer-down on the target element emits a PointerStream —
- * a per-pointer observable lifecycle with move$, end$, and
- * capture/release controls. Unsubscribing tears down all listeners.
- *
- * Gate mode: when enabled, a non-passive touchmove listener blocks
- * browser scroll during a detection window. Call capture() to claim
- * the pointer for JS, or release() to hand it back to the browser
- * for native scroll. The gate is ref-counted across concurrent
- * pointers and auto-releases on pointer end.
- */
-
 import { Observable, fromEvent, merge } from "rxjs";
 import {
     filter,
@@ -26,15 +12,9 @@ import type { Point as Vector2 } from "./transform";
 export type PointerEnd = {
     reason: "up" | "cancel";
     position: Vector2;
-    /** Event time of the up/cancel (DOMHighResTimeStamp, ms). */
     t: number;
 };
 
-/**
- * One timestamped move sample. The bare position is no longer enough —
- * downstream frames need the event time to be differentiable (velocity),
- * so every move carries the `PointerEvent`'s `timeStamp`.
- */
 export type PointerSample = {
     position: Vector2;
     t: number;
@@ -51,8 +31,6 @@ export type PointerStream = {
     release: () => void;
 };
 
-// ── Pointer stream factory ─────────────────────────────────────
-
 export function pointers$(
     element: HTMLElement,
     options?: { gate?: boolean },
@@ -64,10 +42,6 @@ export function pointers$(
             subscriber.next(buildPointerStream(e, element, gate));
         };
 
-        // A hold long enough to be a long-press (or a right-click) otherwise
-        // raises the browser's native context menu over a surface whose
-        // pointers the gesture layer owns. Suppress it here, alongside the
-        // scroll the gate already cancels — no gesture surface wants it.
         const onContextMenu = (e: Event): void => e.preventDefault();
 
         element.addEventListener("pointerdown", onPointerDown);
@@ -174,7 +148,6 @@ function buildPointerStream(
             try {
                 element.setPointerCapture(e.pointerId);
             } catch {
-                // Pointer may already be released
             }
         },
         release() {

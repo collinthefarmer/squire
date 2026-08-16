@@ -67,7 +67,6 @@ describe("routeMessage", () => {
         const message = JSON.stringify({
             type: "audio.play",
             payload: {
-                // Missing required fields
             },
             metadata: { timestamp: Date.now(), source: "test" },
         });
@@ -94,7 +93,6 @@ describe("routeMessage", () => {
     });
 
     test("should relay WebRTC events to target client without storing", () => {
-        // Register a target client with a mock ws
         const sentMessages: string[] = [];
         clientRegistry.register({
             id: "display-1",
@@ -118,10 +116,8 @@ describe("routeMessage", () => {
 
         routeMessage(container, clientRegistry, "master-1", message);
 
-        // Should NOT be stored in EventStore
         expect(appendedEvents).toHaveLength(0);
 
-        // Should be relayed to target client
         expect(sentMessages).toHaveLength(1);
         const relayed = JSON.parse(sentMessages[0]);
         expect(relayed.type).toBe("webrtc.offer");

@@ -1,10 +1,3 @@
-/**
- * Master client entry point
- *
- * DM control panel — sends commands to the server,
- * mirrors display state for preview.
- */
-
 import { Logger } from "@utils/logger";
 import { SqDisplay } from "@components/sq-display";
 import { SqLayer } from "@components/sq-layer";

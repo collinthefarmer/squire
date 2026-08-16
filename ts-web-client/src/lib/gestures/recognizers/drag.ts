@@ -1,11 +1,3 @@
-/**
- * Drag recognizer — single or multi-touch directional drag.
- *
- * Recognition: the decide function watches centroid displacement
- * until it crosses threshold, then checks direction and guard.
- * Multi-touch confidence is based on translation vs spread.
- */
-
 import { filter, map } from "rxjs/operators";
 import {
     subtract,
@@ -24,17 +16,13 @@ export type DragEvent = {
     position: Point;
     origin: Point;
     delta: Point;
-    /** Event time of the frame that produced this event (ms). */
     timestamp: number;
 };
 
 export type DragConfig = {
-    /** Number of concurrent touches required (default: 1). */
     touches?: number;
     threshold?: number;
-    /** Expected movement direction. Rejects if movement doesn't align. */
     direction?: Point;
-    /** Availability guard, re-evaluated at claim time. Declines if false. */
     when?: () => boolean;
 };
 
@@ -107,11 +95,6 @@ function mapDragMetrics(origin: Point): (frame: PointerFrame) => DragMetrics {
     };
 }
 
-/**
- * Single-touch: full confidence. Multi-touch: ratio of centroid
- * translation to finger spread. A pure drag (fingers moving
- * together) scores high; diverging fingers score low.
- */
 function dragConfidence(
     delta: Point,
     positions: Point[],

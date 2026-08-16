@@ -1,11 +1,3 @@
-/**
- * Pinch recognizer — two-finger scale/rotation gesture.
- *
- * Recognition: the decide function watches scale change until
- * it crosses threshold. Confidence is based on spread vs
- * translation ratio.
- */
-
 import { filter, map } from "rxjs/operators";
 import { distance, centroid, angle } from "../transform";
 import { defineRecognizer, describe } from "../harness";
@@ -19,14 +11,11 @@ export type PinchEvent = {
     scale: number;
     rotation: number;
     distance: number;
-    /** Event time of the frame that produced this event (ms). */
     timestamp: number;
 };
 
 export type PinchConfig = {
-    /** Scale change from 1.0 required to claim (default: 0.05). */
     threshold?: number;
-    /** Availability guard, re-evaluated at claim time. Declines if false. */
     when?: () => boolean;
 };
 
@@ -97,11 +86,6 @@ function mapPinchMetrics(
     };
 }
 
-/**
- * Ratio of finger spread to centroid translation. A pure pinch
- * (fingers diverging/converging in place) scores high; fingers
- * translating together score low.
- */
 function pinchConfidence(
     currentDist: number,
     initialDist: number,

@@ -1,11 +1,3 @@
-/**
- * Pure `layer → CSS` projection for the image layer renderer.
- *
- * Kept apart from the component so it carries no DOM dependency and
- * is unit-testable in isolation, mirroring the pure-reducer split in
- * `@state/`. The component owns the pixels; this owns the mapping.
- */
-
 import { resolveX, resolveY, buildTransform } from "@utils/layer-geometry";
 
 import type { LayerView } from "@services/layer-service";
@@ -22,17 +14,12 @@ function resolveFilters(effects: ImageEffect[]): string {
     }).filter(Boolean).join(" ");
 }
 
-/** Aspect modes that fill the stage (object-fit); others are positioned. */
 const ASPECT_TO_FIT: Record<string, string> = {
     cover: "cover",
     contain: "contain",
     fill: "fill",
 };
 
-/**
- * Styles for the layer wrapper (`host`) and inner image (`img`),
- * plus whether the layer fills the stage. No DOM, no service.
- */
 export function buildLayerStyles(layer: LayerView): {
     host: Record<string, string>;
     img: Record<string, string>;

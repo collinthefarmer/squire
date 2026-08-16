@@ -15,7 +15,6 @@ describe("long-press", () => {
         const seen: Recognition<LongPressEvent>[] = [];
         longPress({ duration: 30 }).recognize([p1.stream], added$).subscribe((r) => seen.push(r));
 
-        // Nothing fires on the initial press — the hold hasn't elapsed.
         expect(seen).toHaveLength(0);
 
         await delay(60);
@@ -37,7 +36,7 @@ describe("long-press", () => {
             .recognize([p1.stream], added$)
             .subscribe((r) => seen.push(r));
 
-        p1.moveTo(20, 0); // past the threshold before the hold elapses
+        p1.moveTo(20, 0);
 
         expect(seen).toHaveLength(1);
         expect(seen[0]!.claimed).toBe(false);
@@ -65,7 +64,7 @@ describe("long-press", () => {
             .recognize([p1.stream], added$)
             .subscribe((r) => seen.push(r));
 
-        p1.moveTo(4, 0); // small jitter, under threshold
+        p1.moveTo(4, 0);
         expect(seen).toHaveLength(0);
 
         await delay(60);

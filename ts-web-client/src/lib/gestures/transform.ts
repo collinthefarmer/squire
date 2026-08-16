@@ -1,13 +1,3 @@
-/**
- * Pure geometric computations for pointer data.
- *
- * No dependencies. All functions are stateless — they compute
- * spatial relationships from point coordinates.
- *
- * Layered: basic vector ops (add, subtract, scale, magnitude, dot)
- * compose into higher-level operations (distance, centroid, velocity).
- */
-
 export interface Point {
     x: number;
     y: number;
@@ -24,8 +14,6 @@ export interface PairDelta {
     rotationDelta: number;
     translationDelta: Point;
 }
-
-// ── Basic vector operations ─────────────────────────────────────
 
 export function add(a: Point, b: Point): Point {
     return { x: a.x + b.x, y: a.y + b.y };
@@ -46,8 +34,6 @@ export function magnitude(p: Point): number {
 export function dot(a: Point, b: Point): number {
     return a.x * b.x + a.y * b.y;
 }
-
-// ── Composed operations ─────────────────────────────────────────
 
 export function distance(a: Point, b: Point): number {
     return magnitude(subtract(b, a));
@@ -72,10 +58,6 @@ export function velocity(prev: Point, current: Point, dtMs: number): Point {
     return scale(subtract(current, prev), 1 / dtMs);
 }
 
-/**
- * Cosine similarity between two vectors, clamped to [-1, 1].
- * Returns 1 for parallel, 0 for perpendicular, -1 for opposite.
- */
 export function cosineAngle(a: Point, b: Point): number {
     const denom = magnitude(a) * magnitude(b);
     if (denom === 0) return 0;
@@ -85,10 +67,6 @@ export function cosineAngle(a: Point, b: Point): number {
 
 const DEFAULT_DIRECTION_THRESHOLD = Math.cos(Math.PI / 4);
 
-/**
- * Whether movement aligns with a direction within a cone.
- * Threshold is the minimum cosine similarity (default cos(45°) ≈ 0.707).
- */
 export function matchesDirection(
     movement: Point,
     direction: Point,
@@ -96,8 +74,6 @@ export function matchesDirection(
 ): boolean {
     return cosineAngle(movement, direction) >= threshold;
 }
-
-// ── Pair metrics ────────────────────────────────────────────────
 
 export function pairMetrics(a: Point, b: Point): PointerPairMetrics {
     return {

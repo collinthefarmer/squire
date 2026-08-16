@@ -1,15 +1,9 @@
 #!/usr/bin/env bun
-
-/**
- * Simple test client for Squire server
- */
-
 const ws = new WebSocket("ws://localhost:3000");
 
 ws.onopen = () => {
     console.log("Connected to server");
 
-    // Send a play audio event
     const playEvent = {
         type: "audio.play",
         payload: {
@@ -32,7 +26,6 @@ ws.onopen = () => {
     console.log("Sending play event:", playEvent);
     ws.send(JSON.stringify(playEvent));
 
-    // Wait a bit, then send volume change
     setTimeout(() => {
         const volumeEvent = {
             type: "audio.volume",
@@ -50,7 +43,6 @@ ws.onopen = () => {
         ws.send(JSON.stringify(volumeEvent));
     }, 2000);
 
-    // Pause after 4 seconds
     setTimeout(() => {
         const pauseEvent = {
             type: "audio.pause",
@@ -67,7 +59,6 @@ ws.onopen = () => {
         ws.send(JSON.stringify(pauseEvent));
     }, 4000);
 
-    // Disconnect after 6 seconds
     setTimeout(() => {
         console.log("Disconnecting...");
         ws.close();

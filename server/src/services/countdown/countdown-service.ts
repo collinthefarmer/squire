@@ -5,16 +5,6 @@ import { Logger } from "@utils/logger";
 
 const logger = new Logger("CountdownService");
 
-/**
- * Countdown clock relay service
- *
- * Validates and rebroadcasts clock lifecycle events to all clients.
- * Clock timing is computed client-side from event timestamps —
- * the server is stateless with respect to clock time.
- *
- * Events are persisted in EventStore so new clients can reconstruct
- * clock state by replaying the lifecycle event history.
- */
 export class CountdownService {
     constructor(
         private eventStore: EventStore,

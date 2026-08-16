@@ -296,7 +296,6 @@ describe("AppStore", () => {
             store.channels$.subscribe((v) => values.push(v));
             store.applyEvent(audioPlayEvent());
 
-            // Initial empty + after play
             expect(values).toHaveLength(2);
             expect(values.at(-1)!.size).toBe(1);
         });

@@ -1,9 +1,3 @@
-/**
- * Test fixtures for the gesture system — a `PointerStream` backed by
- * subjects that a test can drive, and a helper to pull the gesture
- * stream out of a claim. Shared by the harness and recognizer tests.
- */
-
 import { Subject, ReplaySubject, type Observable } from "rxjs";
 import type { PointerStream, PointerEnd, PointerSample } from "./pointers";
 import type { Recognition } from "./recognizers/recognizer";
@@ -11,7 +5,7 @@ import type { Point } from "./transform";
 
 export function fakePointer(id: number, start: Point) {
     const move$ = new Subject<PointerSample>();
-    const end$ = new ReplaySubject<PointerEnd>(1); // mirrors real shareReplay(1)
+    const end$ = new ReplaySubject<PointerEnd>(1);
     const flags = { captured: false, released: false };
 
     const stream: PointerStream = {

@@ -6,9 +6,6 @@ import type { RouteHandler } from "@core/http/router";
 
 const logger = new Logger("AssetsMetadata");
 
-/**
- * Audio metadata interface
- */
 interface AudioMetadata {
     filename: string;
     url: string;
@@ -20,9 +17,6 @@ interface AudioMetadata {
     channels: number;
 }
 
-/**
- * Image metadata interface
- */
 interface ImageMetadata {
     filename: string;
     url: string;
@@ -32,19 +26,12 @@ interface ImageMetadata {
     height: number;
 }
 
-/** In-memory cache of audio durations (seconds), keyed by filename */
 const audioDurationCache = new Map<string, number>();
 
-/**
- * Get cached audio duration, or null if not yet computed.
- */
 export function getAudioDuration(filename: string): number | undefined {
     return audioDurationCache.get(filename);
 }
 
-/**
- * Extract audio metadata using mediabunny.
- */
 async function extractAudioMetadata(
     filename: string,
     size: number,
@@ -89,10 +76,6 @@ async function extractAudioMetadata(
     };
 }
 
-/**
- * Pre-populate the duration cache for all audio files.
- * Called at server startup.
- */
 export async function preloadAudioDurations(): Promise<void> {
     const { readdirSync } = await import("node:fs");
 
@@ -118,16 +101,11 @@ export async function preloadAudioDurations(): Promise<void> {
             const duration = (await input.computeDuration()) ?? 0;
             audioDurationCache.set(file, duration);
         } catch {
-            // mediabunny doesn't support all formats (e.g. WAV).
-            // Duration will be computed on first metadata request instead.
             logger.debug("Could not preload duration", { file });
         }
     }
 }
 
-/**
- * Extract image metadata using image-size for dimensions.
- */
 async function extractImageMetadata(
     filename: string,
     size: number,
@@ -160,9 +138,6 @@ async function extractImageMetadata(
     };
 }
 
-/**
- * Get audio file metadata
- */
 export const getAudioMetadata: RouteHandler = async (_req, params) => {
     const filename = sanitizeFilename(params.filename);
     if (!filename) {
@@ -185,9 +160,6 @@ export const getAudioMetadata: RouteHandler = async (_req, params) => {
     }
 };
 
-/**
- * Get image file metadata
- */
 export const getImageMetadata: RouteHandler = async (_req, params) => {
     const filename = sanitizeFilename(params.filename);
     if (!filename) {

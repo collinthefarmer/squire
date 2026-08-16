@@ -6,16 +6,6 @@ import type { ReplayDomain } from "./replay-domain";
 
 const logger = new Logger("EventStore");
 
-/**
- * EventStore - Source of truth for all events
- *
- * Maintains event streams with replay capability for client synchronization.
- * Domain replay behavior is defined declaratively in replay-configs.ts
- * using the creation-centric rule system (see ReplayDomain).
- *
- * All replay domains must be registered via registerDomain() before
- * accepting events.
- */
 export class EventStore {
     private events$ = new Subject<Event>();
     private domains: Array<{ prefix: string; domain: ReplayDomain }> = [];
@@ -26,18 +16,10 @@ export class EventStore {
         logger.info("EventStore initialized");
     }
 
-    /**
-     * Register a replay domain for a given event prefix.
-     * Use for domains that depend on services resolved after
-     * the EventStore is created (e.g., audio needs TimeService).
-     */
     registerDomain(prefix: string, domain: ReplayDomain): void {
         this.domains.push({ prefix, domain });
     }
 
-    /**
-     * Append event to store and notify subscribers
-     */
     append(event: Event): void {
         this.count++;
         this.events$.next(event);
@@ -45,45 +27,23 @@ export class EventStore {
         logger.debug("Event appended", { type: event.type });
     }
 
-    /**
-     * Total number of events appended since server start.
-     */
     getEventCount(): number {
         return this.count;
     }
 
-    /**
-     * Get all events stream
-     */
     all$(): Observable<Event> {
         return this.events$.asObservable();
     }
 
-    /**
-     * Get events matching a type pattern
-     *
-     * Supports exact match and wildcard patterns:
-     * - "audio.play" matches only audio.play
-     * - "audio.*" matches audio.play, audio.pause, etc.
-     * - "*" matches all events
-     */
     ofType<T extends Event = Event>(pattern: string): Observable<T> {
         return this.events$.pipe(
             filter((e) => matchesPattern(e.type, pattern)),
         ) as Observable<T>;
     }
 
-    /**
-     * Get events to replay for a new client.
-     *
-     * Returns the "current effective" events from all domains.
-     * Each domain's replay rules determine what events are included.
-     */
     getReplayEvents(): Event[] {
         const events: Event[] = [];
 
-        // Time scale must come first so other domains (clocks, audio)
-        // can read the correct scale when processing their replay events
         if (this.currentTimeEvent) {
             events.push(this.currentTimeEvent);
         }
@@ -96,9 +56,6 @@ export class EventStore {
         return events;
     }
 
-    /**
-     * Route events to the appropriate replay domain.
-     */
     private updateDomainStore(event: Event): void {
         for (const { prefix, domain } of this.domains) {
             if (event.type.startsWith(prefix)) {
@@ -107,7 +64,6 @@ export class EventStore {
             }
         }
 
-        // Time events: simple replacement (no domain needed)
         if (event.type.startsWith("time.")) {
             this.currentTimeEvent = event;
         }

@@ -1,15 +1,9 @@
 #!/usr/bin/env bun
-
-/**
- * Test client that sends INVALID events to verify Zod validation
- */
-
 const ws = new WebSocket("ws://localhost:3000");
 
 ws.onopen = () => {
     console.log("Connected to server\n");
 
-    // Test 1: Invalid volume (> 1.0)
     console.log("Test 1: Sending invalid volume (1.5, should be 0-1)");
     ws.send(
         JSON.stringify({
@@ -17,7 +11,7 @@ ws.onopen = () => {
             payload: {
                 channel: "music",
                 source: { type: "file", ref: "test.mp3" },
-                volume: 1.5, // INVALID: > 1.0
+                volume: 1.5,
                 loop: false,
                 effects: [],
                 respectTimeScale: true,
@@ -27,7 +21,6 @@ ws.onopen = () => {
     );
 
     setTimeout(() => {
-        // Test 2: Missing required field
         console.log(
             "\nTest 2: Sending event missing required field (no channel)",
         );
@@ -35,7 +28,6 @@ ws.onopen = () => {
             JSON.stringify({
                 type: "audio.play",
                 payload: {
-                    // MISSING: channel
                     source: { type: "file", ref: "test.mp3" },
                     volume: 0.8,
                     loop: false,
@@ -48,14 +40,13 @@ ws.onopen = () => {
     }, 1000);
 
     setTimeout(() => {
-        // Test 3: Invalid source type
         console.log('\nTest 3: Sending invalid source type ("invalid")');
         ws.send(
             JSON.stringify({
                 type: "audio.play",
                 payload: {
                     channel: "music",
-                    source: { type: "invalid", ref: "test.mp3" }, // INVALID type
+                    source: { type: "invalid", ref: "test.mp3" },
                     volume: 0.8,
                     loop: false,
                     effects: [],
@@ -67,7 +58,6 @@ ws.onopen = () => {
     }, 2000);
 
     setTimeout(() => {
-        // Test 4: Wrong payload type
         console.log(
             "\nTest 4: Sending wrong type for volume (string instead of number)",
         );
@@ -77,7 +67,7 @@ ws.onopen = () => {
                 payload: {
                     channel: "music",
                     source: { type: "file", ref: "test.mp3" },
-                    volume: "0.8", // INVALID: string instead of number
+                    volume: "0.8",
                     loop: false,
                     effects: [],
                     respectTimeScale: true,
@@ -88,7 +78,6 @@ ws.onopen = () => {
     }, 3000);
 
     setTimeout(() => {
-        // Test 5: Valid event (should work)
         console.log("\nTest 5: Sending VALID event (should succeed)");
         ws.send(
             JSON.stringify({

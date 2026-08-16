@@ -9,14 +9,6 @@ import {
 } from "@utils/time-scale-replay";
 import { defineReplay } from "./replay-domain";
 
-/**
- * Custom transform for audio.resume.
- *
- * Finds the pause event in the sequence, calculates how long
- * the audio was paused, shifts the play event's timestamp
- * forward by that duration, and returns a sequence with just
- * the adjusted play event (removing the pause).
- */
 function handleAudioResume(sequence: Event[], resumeEvent: Event): Event[] {
     const playEvent = sequence.find((e) => e.type === "audio.play");
     const pauseEvent = sequence.find((e) => e.type === "audio.pause");
@@ -44,15 +36,7 @@ function handleAudioResume(sequence: Event[], resumeEvent: Event): Event[] {
     return [adjustedPlay];
 }
 
-/**
- * Create audio replay rules.
- *
- * Includes a replayFilter that excludes finished non-looping audio,
- * and a replayTransform that adds gameTimestamp for time-scale-aware
- * playback position computation.
- */
 export function createAudioReplay(timeService: TimeService) {
-    // Key by trackId (stamped by server on play events) with channel as fallback
     const audioKey = (event: Event) => {
         const payload = event.payload as { trackId?: string; channel?: string };
         return payload.trackId ?? payload.channel;
@@ -79,7 +63,6 @@ export function createAudioReplay(timeService: TimeService) {
                     source?: { type?: string; ref?: string };
                 };
 
-                // Live audio can't be replayed — master re-offers WebRTC
                 if (payload.source?.type === "live") {
                     return false;
                 }
@@ -125,7 +108,6 @@ export function createAudioReplay(timeService: TimeService) {
                     return sequence;
                 }
 
-                // Paused audio doesn't need timestamp adjustment
                 if (sequence.some((e) => e.type === "audio.pause")) {
                     return sequence;
                 }
@@ -139,9 +121,6 @@ export function createAudioReplay(timeService: TimeService) {
     });
 }
 
-/**
- * Image replay rules.
- */
 export const imageReplay = defineReplay("layer", {
     "visual.image.set": {
         removes: ["visual.image.clear"],
@@ -152,13 +131,6 @@ export const imageReplay = defineReplay("layer", {
     },
 });
 
-/**
- * Create clock replay rules.
- *
- * Includes a replayTransform that collapses the lifecycle event
- * sequence into a single create event with the correct remaining
- * duration, accounting for time-scale changes.
- */
 export function createClockReplay(timeService: TimeService) {
     return defineReplay("id", {
         "ui.clock.create": {

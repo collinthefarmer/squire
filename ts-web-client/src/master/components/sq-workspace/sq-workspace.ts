@@ -27,8 +27,6 @@ import type {
 import type { Point } from "@gestures";
 import type { ImageAsset, LayerId } from "@types";
 
-/** How long the grid stays lit after it changes — a resize or snapping
- *  switching on. A held grab lights it directly in CSS, needing no timer. */
 const HIGHLIGHT_PULSE_MS = 900;
 
 export class SqWorkspace extends BaseComponent {
@@ -38,27 +36,16 @@ export class SqWorkspace extends BaseComponent {
     private observer: ResizeObserver | null = null;
     private displayEl: SqDisplay | null = null;
 
-    // Palette state
     private palettePosition: Point | null = null;
     private images: ImageAsset[] | null = null;
 
-    // Layer manipulation handles
     private layerIds: LayerId[] = [];
 
-    // Snapping — the workspace reads these for its own grid overlay (the
-    // handles read the service directly for the actual snap math).
     private snapEnabled = true;
     private gridSize: number = GRID.SIZE;
 
-    // The grid brightens from idle for a beat whenever it changes under the
-    // eye — resized or switched on — pointing at what just moved. A grab
-    // lights it too, but through CSS (`:has([data-manipulating])`), since
-    // that one has a natural end to hold against; these cues don't, so a
-    // timer lets them fade.
     private gridHighlighted = false;
     private highlightTimer: ReturnType<typeof setTimeout> | null = null;
-
-    // -- Element refs --
 
     private viewportRef = (el: Element | undefined): void => {
         if (!el) return;
@@ -78,8 +65,6 @@ export class SqWorkspace extends BaseComponent {
         this.displayEl.layerService = layerService;
         this.displayEl.clocks = store.clocks;
     };
-
-    // -- Lifecycle --
 
     override connectedCallback(): void {
         super.connectedCallback();
@@ -116,8 +101,6 @@ export class SqWorkspace extends BaseComponent {
         super.disconnectedCallback();
     }
 
-    /** Light the grid, then let it fade back to idle after the beat. A
-     *  fresh cue during the window restarts it rather than stacking. */
     private pulseHighlight(): void {
         this.gridHighlighted = true;
 
@@ -128,8 +111,6 @@ export class SqWorkspace extends BaseComponent {
             this.update();
         }, HIGHLIGHT_PULSE_MS);
     }
-
-    // -- Template --
 
     protected template(): TemplateResult {
         return html`
@@ -191,8 +172,6 @@ export class SqWorkspace extends BaseComponent {
         `;
     }
 
-    // -- Handlers --
-
     private handleOverlayTap(clientPosition: Point): void {
         if (this.palettePosition) {
             this.palettePosition = null;
@@ -219,9 +198,6 @@ export class SqWorkspace extends BaseComponent {
             }>
         ).detail;
 
-        // Land the layer exactly on the preview's on-screen rectangle,
-        // converted from client to display space. Fall back to the tap
-        // point at a default size if the measurement was unavailable.
         const center = preview
             ? this.clientToDisplay({ x: preview.cx, y: preview.cy })
             : this.palettePosition;
@@ -266,8 +242,6 @@ export class SqWorkspace extends BaseComponent {
         const { visible } = (e as CustomEvent<LayerVisibilityIntent>).detail;
         store.dispatch(EventBuilder.imageLayerConfig({ layer, visible }));
     }
-
-    // -- Helpers --
 
     private computeScale(viewportW: number, viewportH: number): void {
         const fit = fitScale(

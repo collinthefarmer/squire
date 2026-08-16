@@ -49,8 +49,8 @@ describe("layer-state reducers", () => {
 
             const layer = result.get(BG)!;
             expect(layer.imageRef).toBe(imageRef("new.png"));
-            expect(layer.opacity).toBe(0.5); // Preserved
-            expect(layer.zIndex).toBe(3); // Preserved
+            expect(layer.opacity).toBe(0.5);
+            expect(layer.zIndex).toBe(3);
         });
 
         test("should not mutate original map", () => {
@@ -70,8 +70,6 @@ describe("layer-state reducers", () => {
         });
 
         test("should apply rotation from the payload (replay carries it via set)", () => {
-            // On reconnect the server folds transform fields into the set
-            // event; rotation must survive into the rebuilt layer.
             const result = applyImageSet(new Map(), {
                 type: "visual.image.set",
                 payload: {
@@ -157,7 +155,7 @@ describe("layer-state reducers", () => {
             });
 
             const layer = result.get(BG)!;
-            expect(layer.scale).toBe(1.5); // Unchanged
+            expect(layer.scale).toBe(1.5);
             expect(layer.rotation).toBe(90);
         });
 
@@ -233,7 +231,7 @@ describe("layer-state reducers", () => {
             const layer = result.get(BG)!;
             expect(layer.blendMode).toBe("multiply");
             expect(layer.opacity).toBe(0.5);
-            expect(layer.visible).toBe(true); // Unchanged
+            expect(layer.visible).toBe(true);
         });
     });
 });

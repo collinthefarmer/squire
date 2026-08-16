@@ -61,16 +61,13 @@ const SCROLL_ITEMS = Array.from({ length: 40 }, (_, i) => ({
     color: `hsl(${i * 9}, 50%, 25%)`,
 }));
 
-
 export class GestureSandbox extends BaseComponent {
-    // Canvas zone
     private canvasPointers: ReadonlyMap<number, TrackedPointer> = new Map();
     private canvasEl: HTMLDivElement | null = null;
     private previousPairMetrics: PointerPairMetrics | null = null;
     private dragTarget: SandboxRect | null = null;
     private previousPositions = new Map<number, Point>();
 
-    // Scroll zone
     private scrollEl: HTMLDivElement | null = null;
     private pullDistance = 0;
     private refreshing = false;
@@ -78,7 +75,6 @@ export class GestureSandbox extends BaseComponent {
     private pinchScale: number | null = null;
     private lastTap: TapEvent | null = null;
 
-    // Shared
     private log: LogEntry[] = [];
     private moveCount = 0;
 
@@ -87,8 +83,6 @@ export class GestureSandbox extends BaseComponent {
         { id: "B", x: 150, y: 80, width: 80, height: 80, scale: 1, rotation: 0, color: "rgba(80, 250, 123, 0.5)" },
         { id: "C", x: 60, y: 180, width: 110, height: 60, scale: 1, rotation: 0, color: "rgba(98, 114, 164, 0.5)" },
     ];
-
-    // -- Element refs (stable arrow fields so lit-html ref() only fires once) --
 
     private canvasRef = (el: Element | undefined): void => {
         if (!el) return;
@@ -107,15 +101,11 @@ export class GestureSandbox extends BaseComponent {
         this.scrollEl = el as HTMLDivElement;
     };
 
-    // -- Lifecycle --
-
     override connectedCallback(): void {
         super.connectedCallback();
         this.adoptStyles(sandboxCss);
         this.update();
     }
-
-    // -- Template --
 
     protected template(): TemplateResult {
         return html`
@@ -298,8 +288,6 @@ export class GestureSandbox extends BaseComponent {
         `;
     }
 
-    // -- Canvas zone handlers --
-
     private handleCanvasEvent(snapshot: PointerSnapshot): void {
         this.canvasPointers = snapshot.active;
 
@@ -418,8 +406,6 @@ export class GestureSandbox extends BaseComponent {
         return { x: rect.left, y: rect.top };
     }
 
-    // -- Scroll zone handlers --
-
     private handlePullDrag(event: DragEvent): void {
         if (event.phase === "move") {
             this.pullDistance = Math.max(0, event.delta.y);
@@ -474,8 +460,6 @@ export class GestureSandbox extends BaseComponent {
 
         this.update();
     }
-
-    // -- Shared --
 
     private addLogEntry(
         snapshot: PointerSnapshot,

@@ -3,16 +3,6 @@ import { ImageResizeService } from "@services/image/image-resize-service";
 const PUBLIC_DIR = "public";
 const imageResizeService = new ImageResizeService();
 
-/**
- * Handle static file requests under /public/.
- *
- * Supports:
- * - Image resize via ?w= and ?h= query parameters
- * - Range requests for audio/video seeking
- * - CORS headers for cross-origin access
- *
- * Returns null if the request path doesn't match /public/*.
- */
 export async function handleStaticFile(
     req: Request,
     url: URL,
@@ -21,7 +11,6 @@ export async function handleStaticFile(
         return null;
     }
 
-    // Handle image resize requests
     if (url.pathname.startsWith(`/${PUBLIC_DIR}/images/`)) {
         const filename = url.pathname.replace(`/${PUBLIC_DIR}/images/`, "");
 
@@ -51,7 +40,6 @@ export async function handleStaticFile(
         }
     }
 
-    // Serve original file
     const filePath = "." + url.pathname;
     const file = Bun.file(filePath);
 
@@ -62,7 +50,6 @@ export async function handleStaticFile(
     const fileSize = file.size;
     const rangeHeader = req.headers.get("Range");
 
-    // Handle Range requests for seeking in audio/video
     if (rangeHeader) {
         const match = rangeHeader.match(/bytes=(\d+)-(\d*)/);
         if (match) {
@@ -85,7 +72,6 @@ export async function handleStaticFile(
         }
     }
 
-    // Regular request - return full file with Accept-Ranges header
     return new Response(file, {
         headers: {
             "Accept-Ranges": "bytes",

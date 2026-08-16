@@ -12,8 +12,6 @@
     position: relative;
 }
 
-/* The fixed 1920×1080 stage; scaled and offset to fit the viewport.
-   transform-origin 0 0 keeps the offset math a clean inverse. */
 .frame {
     position: absolute;
     width: 1920px;

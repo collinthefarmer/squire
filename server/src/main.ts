@@ -26,15 +26,11 @@ import type { WebSocketData } from "@types";
 const PUBLIC_DIR = "public";
 const logger = new Logger("Main");
 
-/**
- * Main entry point
- */
 async function main() {
     logger.info("Starting Squire Server...");
 
     mkdirSync(PUBLIC_DIR, { recursive: true });
 
-    // Initialize DI container and resolve services
     const container = initializeContainer();
 
     container.resolve<AudioService>(TOKENS.AudioService);
@@ -44,22 +40,18 @@ async function main() {
     const clientRegistry = container.resolve<ClientRegistry>(TOKENS.ClientRegistry);
     const eventStore = container.resolve<EventStore>(TOKENS.EventStore);
 
-    // Register all replay domains before accepting connections
     eventStore.registerDomain("visual.image.", imageReplay);
     eventStore.registerDomain("audio.", createAudioReplay(timeService));
     eventStore.registerDomain("ui.clock.", createClockReplay(timeService));
 
     logger.info("Services initialized");
 
-    // Pre-populate audio duration cache before accepting connections
     await preloadAudioDurations();
     logger.info("Audio durations loaded");
 
-    // Create and configure router
     const router = new Router();
     registerRoutes(router);
 
-    // Start server
     const PORT = parseInt(process.env.PORT ?? "3000", 10);
     const startTime = Date.now();
 
@@ -83,7 +75,6 @@ async function main() {
         async fetch(req, server) {
             const url = new URL(req.url);
 
-            // Upgrade HTTP to WebSocket (only when client requests it)
             if (req.headers.get("upgrade") === "websocket") {
                 const clientType =
                     url.searchParams.get("type") === "master"
@@ -98,7 +89,6 @@ async function main() {
                 }
             }
 
-            // Try router match first
             const match = router.match(req.method, url.pathname);
             if (match) {
                 try {
@@ -109,7 +99,6 @@ async function main() {
                 }
             }
 
-            // Health check
             if (url.pathname.startsWith("/health")) {
                 const allClients = clientRegistry.getAllClients();
 
@@ -135,7 +124,6 @@ async function main() {
                 );
             }
 
-            // Static file serving
             const staticResponse = await handleStaticFile(req, url);
             if (staticResponse) {
                 return staticResponse;
@@ -153,7 +141,6 @@ async function main() {
     logger.info(`Health check: http://localhost:${PORT}/health`);
 }
 
-// Start server
 main().catch((error) => {
     logger.error("Fatal error:", { error: extractErrorDetail(error) });
     process.exit(1);

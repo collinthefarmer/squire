@@ -27,8 +27,6 @@ import type {
 import { channelId, layerId } from "../types";
 import type { ChannelId, LayerId, TrackId } from "../types";
 
-// -- Test Fixtures --
-
 function makeChannel(
     id: ChannelId,
     overrides: Partial<AudioChannelState> = {},
@@ -62,7 +60,6 @@ function makeLayer(
     };
 }
 
-// Convenience branded IDs for tests
 const CH_MUSIC = channelId("music");
 const CH_AMBIENT = channelId("ambient");
 const CH_A = channelId("a");
@@ -74,8 +71,6 @@ const LY_BACKGROUND = layerId("background");
 const LY_A = layerId("a");
 const LY_B = layerId("b");
 const LY_NOPE = layerId("nope");
-
-// -- Audio State Helpers --
 
 describe("Audio State Helpers", () => {
     describe("getAudioState", () => {
@@ -235,8 +230,6 @@ describe("Audio State Helpers", () => {
         });
     });
 });
-
-// -- Image State Helpers --
 
 describe("Image State Helpers", () => {
     describe("getImageState", () => {

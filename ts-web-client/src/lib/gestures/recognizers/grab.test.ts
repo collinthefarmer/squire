@@ -13,7 +13,6 @@ describe("grab (escalating manipulation)", () => {
         const seen: Recognition<GrabEvent>[] = [];
         grab().recognize([p1.stream], added$).subscribe((r) => seen.push(r));
 
-        // one finger past threshold → claims
         p1.moveTo(20, 0);
         expect(seen).toHaveLength(1);
         expect(seen[0]!.claimed).toBe(true);
@@ -32,23 +31,17 @@ describe("grab (escalating manipulation)", () => {
         expect(events.at(-1)!.rotating).toBe(false);
         expect(events.at(-1)!.scaling).toBe(false);
 
-        // absorb a second finger — the transform doesn't jump
         const p2 = fakePointer(2, { x: 100, y: 0 });
         added$.next(p2.stream);
         expect(events.at(-1)!.translation.x).toBeCloseTo(20);
         expect(events.at(-1)!.scale).toBeCloseTo(1);
         expect(events.at(-1)!.scaling).toBe(false);
 
-        // spread the fingers along the axis (80 → 120) → scale engages,
-        // but with no twist the grab does not read as rotating.
         p2.moveTo(140, 0);
         expect(events.at(-1)!.scale).toBeCloseTo(1.5);
         expect(events.at(-1)!.scaling).toBe(true);
         expect(events.at(-1)!.rotating).toBe(false);
 
-        // first finger lifts, one still down → scale frozen, still alive.
-        // The lift rebases, so the held scale is the new reference and the
-        // grab stops reading as scaling even though it stays at 1.5.
         p1.lift();
         p2.moveTo(160, 0);
         expect(events.at(-1)!.scale).toBeCloseTo(1.5);
@@ -56,7 +49,6 @@ describe("grab (escalating manipulation)", () => {
         expect(events.at(-1)!.rotating).toBe(false);
         expect(completed).toBe(false);
 
-        // last finger lifts → grab ends
         p2.lift();
         expect(completed).toBe(true);
     });
@@ -68,17 +60,15 @@ describe("grab (escalating manipulation)", () => {
         const seen: Recognition<GrabEvent>[] = [];
         grab().recognize([p1.stream], added$).subscribe((r) => seen.push(r));
 
-        p1.moveTo(20, 0); // claim on one finger
+        p1.moveTo(20, 0);
 
         const events: GrabEvent[] = [];
         gestureOf(seen[0]!).subscribe((e) => events.push(e));
 
-        // second finger lands abreast → the reference pair is horizontal
         const p2 = fakePointer(2, { x: 100, y: 0 });
         added$.next(p2.stream);
         expect(events.at(-1)!.rotating).toBe(false);
 
-        // swing it to vertical → a quarter-turn twist about the pair
         p2.moveTo(20, 100);
         expect(events.at(-1)!.rotating).toBe(true);
         expect(Math.abs(events.at(-1)!.rotation)).toBeCloseTo(Math.PI / 2);
@@ -91,17 +81,14 @@ describe("grab (escalating manipulation)", () => {
         const seen: Recognition<GrabEvent>[] = [];
         grab().recognize([p1.stream], added$).subscribe((r) => seen.push(r));
 
-        p1.moveTo(20, 0); // claim on one finger
+        p1.moveTo(20, 0);
 
         const events: GrabEvent[] = [];
         gestureOf(seen[0]!).subscribe((e) => events.push(e));
 
-        // pair spans 100px about the midpoint (70, 0)
         const p2 = fakePointer(2, { x: 120, y: 0 });
         added$.next(p2.stream);
 
-        // swing both fingers a quarter turn about that midpoint — the
-        // spread is unchanged, so only rotation reads as active.
         p1.moveTo(70, -50);
         p2.moveTo(70, 50);
 

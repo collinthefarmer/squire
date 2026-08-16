@@ -1,5 +1,3 @@
-// Recognizer barrel export.
-
 export type { Recognition, Recognizer, GestureSource } from "./recognizer";
 
 export { drag } from "./drag";

@@ -6,8 +6,6 @@ import type { TrackedPointer } from "./pointer-tracker";
 import type { PointerStream, PointerSample, PointerEnd } from "./pointers";
 import type { Point } from "./transform";
 
-// ── Factories ───────────────────────────────────────────────────
-
 function makePointer(
     id: number,
     position: Point,
@@ -50,8 +48,6 @@ function makeEvent(
         pointer: makePointer(id, position, startPosition),
     };
 }
-
-// ── gather ──────────────────────────────────────────────────────
 
 describe("gather", () => {
     test("start adds pointer to active map", () => {
@@ -112,8 +108,6 @@ describe("gather", () => {
         expect(state.lastEvent?.pointer.position).toEqual({ x: 50, y: 50 });
     });
 });
-
-// ── pointerLifecycle$ ───────────────────────────────────────────
 
 describe("pointerLifecycle$", () => {
     test("emits start immediately", () => {

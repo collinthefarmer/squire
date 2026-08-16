@@ -22,12 +22,6 @@ import { Logger } from "@utils/logger";
 
 const logger = new Logger("ImageService");
 
-/**
- * Image service handles visual layer events
- *
- * Subscribes to EventStore for image events and maintains
- * a materialized view in StateStore for quick lookups.
- */
 export class ImageService {
     constructor(
         private eventStore: EventStore,
@@ -73,7 +67,6 @@ export class ImageService {
             `Image set: layer=${layer}, imageRef=${imageRef}, scale=${scale ?? 1}`,
         );
 
-        // Update materialized view - create or update layer
         this.stateStore.updateState((state) => {
             const existingLayer = getImageLayer(state, layer);
 
@@ -103,7 +96,6 @@ export class ImageService {
             return setImageLayer(state, layer, layerState);
         });
 
-        // Broadcast to all clients
         this.clientRegistry.broadcast(event);
     }
 
@@ -112,12 +104,10 @@ export class ImageService {
 
         logger.info(`Image clear: layer=${layer}`);
 
-        // Update materialized view - remove the layer
         this.stateStore.updateState((state) => {
             return removeImageLayer(state, layer);
         });
 
-        // Broadcast to all clients
         this.clientRegistry.broadcast(event);
     }
 
@@ -126,7 +116,6 @@ export class ImageService {
 
         logger.info(`Image transform: layer=${layer}`);
 
-        // Update materialized view
         this.stateStore.updateState((state) => {
             return updateImageLayer(state, layer, (layerState) => ({
                 ...layerState,
@@ -137,7 +126,6 @@ export class ImageService {
             }));
         });
 
-        // Broadcast to all clients
         this.clientRegistry.broadcast(event);
     }
 
@@ -146,7 +134,6 @@ export class ImageService {
 
         logger.info(`Image effect: layer=${layer}, replace=${replace}`);
 
-        // Update materialized view
         this.stateStore.updateState((state) => {
             return updateImageLayer(state, layer, (layerState) => {
                 const newEffects = replace
@@ -160,7 +147,6 @@ export class ImageService {
             });
         });
 
-        // Broadcast to all clients
         this.clientRegistry.broadcast(event);
     }
 
@@ -169,7 +155,6 @@ export class ImageService {
 
         logger.info(`Image layer config: layer=${layer}`);
 
-        // Update materialized view
         this.stateStore.updateState((state) => {
             return updateImageLayer(state, layer, (layerState) => ({
                 ...layerState,
@@ -180,13 +165,9 @@ export class ImageService {
             }));
         });
 
-        // Broadcast to all clients
         this.clientRegistry.broadcast(event);
     }
 
-    /**
-     * Get all layers from materialized view
-     */
     getAllLayers(): ImageLayerState[] {
         const state = this.stateStore.getState();
         if (!state.image) {
@@ -195,9 +176,6 @@ export class ImageService {
         return getAllImageLayers(state);
     }
 
-    /**
-     * Get layer state from materialized view
-     */
     getLayer(id: LayerId): ImageLayerState | undefined {
         const state = this.stateStore.getState();
         if (!state.image) {

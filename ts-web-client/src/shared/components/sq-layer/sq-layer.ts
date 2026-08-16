@@ -8,11 +8,6 @@ import layerCss from "./sq-layer.css" with { type: "text" };
 import type { Observable } from "rxjs";
 import type { LayerView } from "@services/layer-service";
 
-/**
- * Renders a single image layer from a stream of its render-ready
- * state. Purely presentational — it imports no store or service and
- * subscribes only to the `LayerView` observable handed to it.
- */
 export class SqLayer extends BaseComponent {
     private _state: LayerView | undefined;
     private _state$: Observable<LayerView | undefined> | null = null;

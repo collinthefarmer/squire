@@ -1,13 +1,3 @@
-/**
- * Reactive application store
- *
- * Wraps pure reducers from state/ with RxJS BehaviorSubjects.
- * Single source of truth for all client-side state.
- *
- * dispatch() applies locally + sends to server (optimistic).
- * applyEvent() applies locally only (incoming/replay events).
- */
-
 import { BehaviorSubject, type Observable } from "rxjs";
 import type {
     AudioChannelState,
@@ -70,8 +60,6 @@ export class AppStore {
         private readonly sendToServer: (event: DomainEvent) => void,
     ) {}
 
-    // -- Read-only observables --
-
     get channels$(): Observable<Map<ChannelId, AudioChannelState>> {
         return this._channels$.asObservable();
     }
@@ -91,8 +79,6 @@ export class AppStore {
     get clientId$(): Observable<string | null> {
         return this._clientId$.asObservable();
     }
-
-    // -- Sync getters --
 
     get channels(): Map<ChannelId, AudioChannelState> {
         return this._channels$.value;
@@ -114,29 +100,16 @@ export class AppStore {
         return this._clientId$.value;
     }
 
-    /**
-     * Dispatch an event: apply locally then send to server.
-     */
     dispatch(event: DomainEvent): void {
         this.applyEvent(event);
         this.sendToServer(event);
     }
 
-    /**
-     * Apply an event locally only.
-     * Used for incoming live events from the server.
-     */
     applyEvent(event: DomainEvent): void {
         this.routeToReducer(event);
         this.eventBus.emit(event);
     }
 
-    /**
-     * Apply a batch of replay events.
-     *
-     * Applies all reducers without per-event bus emission.
-     * Emits a single replay_complete signal when done.
-     */
     applyReplay(events: DomainEvent[]): void {
         for (const event of events) {
             this.routeToReducer(event);
@@ -153,17 +126,12 @@ export class AppStore {
         this._clientId$.next(clientId);
     }
 
-    /**
-     * Reset all state. Called before replaying on reconnect.
-     */
     reset(): void {
         this._channels$.next(new Map());
         this._layers$.next(new Map());
         this._clocks$.next(new Map());
         this._timeScale$.next(1.0);
     }
-
-    // -- Private --
 
     private routeToReducer(event: DomainEvent): void {
         switch (event.type) {

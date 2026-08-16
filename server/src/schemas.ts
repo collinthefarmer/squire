@@ -2,22 +2,11 @@ import { z } from "zod";
 import { channelId, layerId, trackId, imageRef } from "./types";
 import type { ChannelId, LayerId, TrackId, ImageRef } from "./types";
 
-/**
- * Zod schemas for runtime validation
- *
- * Branded ID fields use .transform() to convert plain strings into
- * their branded counterparts after validation. Effect schemas use
- * discriminated unions that mirror the TypeScript types in types.ts.
- */
-
-// -- Branded ID schemas --
-
 const channelIdSchema = z.string().transform((s): ChannelId => channelId(s));
 const layerIdSchema = z.string().transform((s): LayerId => layerId(s));
 const trackIdSchema = z.string().transform((s): TrackId => trackId(s));
 const imageRefSchema = z.string().transform((s): ImageRef => imageRef(s));
 
-// Base schemas
 export const eventMetadataSchema = z.object({
     timestamp: z.number(),
     source: z.string(),
@@ -25,8 +14,6 @@ export const eventMetadataSchema = z.object({
     targetClients: z.array(z.string()).optional(),
     priority: z.enum(["low", "normal", "high"]).optional(),
 });
-
-// -- Audio effect schemas (discriminated union) --
 
 const reverbEffectSchema = z.object({
     type: z.literal("reverb"),
@@ -137,7 +124,6 @@ export const audioChannelEffectsEventSchema = z.object({
     metadata: eventMetadataSchema,
 });
 
-// Union of all audio events
 export const audioEventSchema = z.discriminatedUnion("type", [
     audioPlayEventSchema,
     audioPauseEventSchema,
@@ -147,8 +133,6 @@ export const audioEventSchema = z.discriminatedUnion("type", [
     audioLoopEventSchema,
     audioChannelEffectsEventSchema,
 ]);
-
-// -- Image effect schemas (discriminated union) --
 
 const blurEffectSchema = z.object({
     type: z.literal("blur"),
@@ -183,7 +167,6 @@ export const imageEffectSchema = z.discriminatedUnion("type", [
     contrastEffectSchema,
 ]);
 
-// Image/Visual schemas
 export const imagePositionSchema = z.object({
     x: z.union([z.string(), z.number()]),
     y: z.union([z.string(), z.number()]),
@@ -263,7 +246,6 @@ export const imageLayerConfigEventSchema = z.object({
     metadata: eventMetadataSchema,
 });
 
-// Union of all image events
 export const imageEventSchema = z.discriminatedUnion("type", [
     imageSetEventSchema,
     imageClearEventSchema,
@@ -272,7 +254,6 @@ export const imageEventSchema = z.discriminatedUnion("type", [
     imageLayerConfigEventSchema,
 ]);
 
-// Clock schemas
 export const clockCreatePayloadSchema = z.object({
     id: z.string(),
     duration: z.number().min(1000),
@@ -334,7 +315,6 @@ export const clockUpdateEventSchema = z.object({
     metadata: eventMetadataSchema,
 });
 
-// Union of all clock events
 export const clockEventSchema = z.discriminatedUnion("type", [
     clockCreateEventSchema,
     clockStartEventSchema,
@@ -344,7 +324,6 @@ export const clockEventSchema = z.discriminatedUnion("type", [
     clockUpdateEventSchema,
 ]);
 
-// Time-scale schemas
 export const timeScaleChangedPayloadSchema = z.object({
     scale: z.number().min(0).max(10),
 });
@@ -359,7 +338,6 @@ export const timeEventSchema = z.discriminatedUnion("type", [
     timeScaleChangedEventSchema,
 ]);
 
-// WebRTC signaling schemas (transient — not stored in EventStore)
 export const webrtcOfferEventSchema = z.object({
     type: z.literal("webrtc.offer"),
     payload: z.object({
@@ -396,7 +374,6 @@ export const webrtcEventSchema = z.discriminatedUnion("type", [
     webrtcIceCandidateEventSchema,
 ]);
 
-// All events
 export const eventSchema = z.discriminatedUnion("type", [
     ...audioEventSchema.options,
     ...imageEventSchema.options,
@@ -405,9 +382,6 @@ export const eventSchema = z.discriminatedUnion("type", [
     ...webrtcEventSchema.options,
 ]);
 
-/**
- * Type inference from schemas
- */
 export type EventMetadata = z.infer<typeof eventMetadataSchema>;
 export type AudioEffect = z.infer<typeof audioEffectSchema>;
 export type AudioSource = z.infer<typeof audioSourceSchema>;

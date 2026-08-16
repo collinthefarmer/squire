@@ -211,8 +211,6 @@ describe("TimeService", () => {
             };
             clientRegistry.register(failingClient);
 
-            // ClientRegistry.broadcast catches send errors internally,
-            // so this should not throw
             expect(() => {
                 eventStore.append({
                     type: "time.scale_changed",
@@ -221,7 +219,6 @@ describe("TimeService", () => {
                 });
             }).not.toThrow();
 
-            // State and history should still be updated despite broadcast failure
             expect(service.getCurrentScale()).toBe(2.0);
             expect(stateStore.getState().time?.scale).toBe(2.0);
         });

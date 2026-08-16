@@ -10,13 +10,6 @@ import stageCss from "./sq-stage.css" with { type: "text" };
 
 import type { SqDisplay } from "@components/sq-display";
 
-/**
- * The display client's root: scales the fixed 1920×1080 stage to fill
- * the screen, uniformly and centred, and wires the sq-display to state.
- *
- * The visual twin of the master's display-frame — same fit math
- * (`fitScale`) — but view-only: no palette, gestures, or handles.
- */
 export class SqStage extends BaseComponent {
     private scale = 1;
     private offsetX = 0;

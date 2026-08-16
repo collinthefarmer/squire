@@ -238,7 +238,6 @@ describe("AudioService", () => {
                 metadata: makeMetadata(),
             });
 
-            // Channel removed because it became empty
             expect(getAudioChannel(stateStore.getState(), CH_MUSIC)).toBeUndefined();
         });
 
