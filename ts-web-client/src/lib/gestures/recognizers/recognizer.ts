@@ -7,7 +7,7 @@
  * to know about the other's internals.
  */
 
-import type { Observable } from "rxjs";
+import type { Observable, OperatorFunction } from "rxjs";
 import type { PointerStream } from "../pointers";
 
 export type Recognition<T> =
@@ -33,6 +33,16 @@ export type Recognizer<T> = {
         pointers: PointerStream[],
         added$?: Observable<PointerStream>,
     ): Observable<Recognition<T>>;
+    /**
+     * Compose an operator over the events of every gesture this
+     * recognizer claims, yielding a recognizer that emits the operator's
+     * output — the seam for policy a component wants on its own binding
+     * (`grab().pipe(sustain(...))`) rather than baked into the gesture.
+     *
+     * Applied per claim, to that gesture's own event stream, so state the
+     * operator carries starts fresh with each gesture and dies with it.
+     */
+    pipe<U>(op: OperatorFunction<T, U>): Recognizer<U>;
 };
 
 export type GestureSource = {

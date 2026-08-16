@@ -15,22 +15,26 @@
 import { BehaviorSubject, type Observable } from "rxjs";
 import {
     GRID,
+    nearestGridSize,
     ROTATION_SNAP_DEGREES,
     ROTATION_SNAP_MIN,
     ROTATION_SNAP_MAX,
 } from "@constants/grid";
 
 export class SettingsService {
-    private readonly _snapEnabled$ = new BehaviorSubject<boolean>(true);
+    private readonly _gridSnap$ = new BehaviorSubject<boolean>(true);
     private readonly _gridSize$ = new BehaviorSubject<number>(GRID.SIZE);
-    private readonly _rotationSnap$ = new BehaviorSubject<number>(ROTATION_SNAP_DEGREES);
+    private readonly _rotationSnap$ = new BehaviorSubject<number>(
+        ROTATION_SNAP_DEGREES,
+    );
 
-    readonly snapEnabled$: Observable<boolean> = this._snapEnabled$.asObservable();
+    readonly gridSnap$: Observable<boolean> = this._gridSnap$.asObservable();
     readonly gridSize$: Observable<number> = this._gridSize$.asObservable();
-    readonly rotationSnap$: Observable<number> = this._rotationSnap$.asObservable();
+    readonly rotationSnap$: Observable<number> =
+        this._rotationSnap$.asObservable();
 
-    get snapEnabled(): boolean {
-        return this._snapEnabled$.value;
+    get gridSnap(): boolean {
+        return this._gridSnap$.value;
     }
 
     get gridSize(): number {
@@ -41,16 +45,18 @@ export class SettingsService {
         return this._rotationSnap$.value;
     }
 
-    setSnapEnabled(value: boolean): void {
-        this._snapEnabled$.next(value);
+    setGridSnap(value: boolean): void {
+        this._gridSnap$.next(value);
     }
 
     setGridSize(value: number): void {
-        this._gridSize$.next(clamp(value, GRID.MIN, GRID.MAX));
+        this._gridSize$.next(nearestGridSize(value));
     }
 
     setRotationSnap(value: number): void {
-        this._rotationSnap$.next(clamp(value, ROTATION_SNAP_MIN, ROTATION_SNAP_MAX));
+        this._rotationSnap$.next(
+            clamp(value, ROTATION_SNAP_MIN, ROTATION_SNAP_MAX),
+        );
     }
 }
 

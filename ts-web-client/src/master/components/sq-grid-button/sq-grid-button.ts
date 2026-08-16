@@ -33,7 +33,7 @@ import type { PinchEvent } from "@gestures";
  * read. Nothing here reaches the server or the players.
  */
 export class SqGridButton extends BaseComponent {
-    private snapping = settingsService.snapEnabled;
+    private snapping = settingsService.gridSnap;
     private gridSize = settingsService.gridSize;
 
     /** Grid size held at the pinch's first frame; the scale rides on it. */
@@ -43,7 +43,7 @@ export class SqGridButton extends BaseComponent {
         super.connectedCallback();
         this.adoptStyles(GESTURE_STYLES, gridButtonCss);
 
-        this.subscribe(settingsService.snapEnabled$, (on) => {
+        this.subscribe(settingsService.gridSnap$, (on) => {
             this.snapping = on;
             this.update();
         });
@@ -60,7 +60,11 @@ export class SqGridButton extends BaseComponent {
             <div class="frame">
                 <div class="face spacer" aria-hidden="true">${this.face()}</div>
                 <button
-                    class=${classMap({ face: true, btn: true, on: this.snapping })}
+                    class=${classMap({
+                        face: true,
+                        btn: true,
+                        on: this.snapping,
+                    })}
                     role="switch"
                     aria-checked=${this.snapping}
                     aria-label="Grid snapping — pinch or arrow keys to size"
@@ -86,7 +90,7 @@ export class SqGridButton extends BaseComponent {
     }
 
     private toggleSnapping(): void {
-        settingsService.setSnapEnabled(!this.snapping);
+        settingsService.setGridSnap(!this.snapping);
     }
 
     /**
@@ -105,7 +109,9 @@ export class SqGridButton extends BaseComponent {
             this.pinchBaseline = settingsService.gridSize;
         }
 
-        settingsService.setGridSize(pinchedGridSize(this.pinchBaseline, event.scale));
+        settingsService.setGridSize(
+            pinchedGridSize(this.pinchBaseline, event.scale),
+        );
     }
 
     /** Enter/Space toggles; arrows size — the keyboard peer of the gestures. */

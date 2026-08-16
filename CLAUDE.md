@@ -69,6 +69,7 @@ bun test
 - `@constants/*` — Display, drag, layer constants
 - `@utils/*` — Utilities (logger, audio helpers)
 - `@test-utils/*` — Test factories
+- `@lib/*` — Standalone, wiring-free libraries under `src/lib/` (e.g. `panel-transform`)
 - `@gestures` / `@gestures/*` — Gesture recognition system (stands alone at `src/lib/gestures/`)
 - `@display/*` — Display-client code (wiring, components)
 - `@master/*` — Master-client code (wiring, own services, components)

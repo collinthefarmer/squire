@@ -37,6 +37,14 @@ export type GrabEvent = {
      * both leave it false.
      */
     rotating: boolean;
+    /**
+     * Whether the layer is actively resizing this frame. The scale
+     * counterpart to `rotating`, read the same way: how far `output` has
+     * scaled past the banked `base`. A lone finger carries no spread and
+     * so never reads as scaling, and a twist held at a constant spread
+     * leaves it false.
+     */
+    scaling: boolean;
     /** Event time of the frame that produced this event (ms). */
     timestamp: number;
 };
@@ -65,6 +73,16 @@ const DEFAULT_ROTATION_THRESHOLD = 0.1;
  * twist still summons the dial promptly.
  */
 const ROTATION_ACTIVE_EPSILON = 0.05;
+
+/**
+ * Minimum live scale departure from 1 (since the current finger
+ * reference) for a frame to read as scaling. The pinch counterpart to
+ * ROTATION_ACTIVE_EPSILON, and set the same way: half the claim
+ * threshold, so a frame reads as scaling well before the movement is
+ * large enough to have claimed on scale alone, while a twist's couple
+ * of percent of spread jitter stays below it.
+ */
+const SCALE_ACTIVE_EPSILON = 0.025;
 
 type Transform = { translation: Point; scale: number; rotation: number };
 type Geometry = { center: Point; spread: number; angle: number };
@@ -160,6 +178,9 @@ export function grab(config?: GrabConfig): Recognizer<GrabEvent> {
                         rotating:
                             Math.abs(s.output.rotation - s.base.rotation) >
                             ROTATION_ACTIVE_EPSILON,
+                        scaling:
+                            Math.abs(s.output.scale / s.base.scale - 1) >
+                            SCALE_ACTIVE_EPSILON,
                         timestamp: s.t,
                     }),
 

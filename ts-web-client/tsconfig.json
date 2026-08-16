@@ -27,6 +27,7 @@
       "@constants/*": ["./src/shared/constants/*"],
       "@utils/*": ["./src/shared/utils/*"],
       "@test-utils/*": ["./src/shared/test-utils/*"],
+      "@lib/*": ["./src/lib/*"],
       "@gestures": ["./src/lib/gestures/index.ts"],
       "@gestures/*": ["./src/lib/gestures/*"],
       "@display/*": ["./src/display/*"],

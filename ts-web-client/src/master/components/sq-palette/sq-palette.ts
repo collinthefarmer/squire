@@ -6,7 +6,7 @@ import { styleMap } from "lit-html/directives/style-map.js";
 import { when } from "lit-html/directives/when.js";
 
 import { BaseComponent } from "@components/base-component";
-import { PanelTransform, PANEL_TRANSFORM_CSS } from "@master/services/panel-transform";
+import { PanelTransform, PANEL_TRANSFORM_CSS } from "@lib/panel-transform";
 import { drag, GESTURE_STYLES, onGesture, pinch, pinchVars, tap } from "@gestures";
 import paletteCss from "./sq-palette.css" with { type: "text" };
 

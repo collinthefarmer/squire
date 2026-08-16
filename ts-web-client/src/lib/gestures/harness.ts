@@ -19,7 +19,7 @@
  * appears in any shared interface.
  */
 
-import { Observable, from, merge, of, race } from "rxjs";
+import { Observable, from, merge, of, race, type OperatorFunction } from "rxjs";
 import {
     filter,
     map,
@@ -120,7 +120,7 @@ export function defineRecognizer<M, T>(
     const absorbs = options?.absorbs ?? false;
     const when = options?.when;
 
-    return {
+    return composable<T>({
         name,
         touches,
         absorbs,
@@ -136,6 +136,35 @@ export function defineRecognizer<M, T>(
 
             return raceDecision(descriptor, ended$, when);
         },
+    });
+}
+
+/**
+ * Gives a recognizer its `pipe`, and gives the same to whatever `pipe`
+ * returns, so composition chains.
+ *
+ * The operator reaches each claim's own `gesture$` rather than a stream
+ * flattened across gestures. That placement is the whole point: a
+ * stateful operator (a latch, a settling window, a running average)
+ * gets one instance per gesture, so nothing it accumulated during one
+ * grab can leak into the next.
+ */
+function composable<T>(recognizer: Omit<Recognizer<T>, "pipe">): Recognizer<T> {
+    return {
+        ...recognizer,
+        pipe: <U>(op: OperatorFunction<T, U>): Recognizer<U> =>
+            composable<U>({
+                ...recognizer,
+                recognize: (pointers, added$) =>
+                    recognizer.recognize(pointers, added$).pipe(
+                        map(
+                            (r): Recognition<U> =>
+                                r.claimed
+                                    ? { ...r, gesture$: r.gesture$.pipe(op) }
+                                    : r,
+                        ),
+                    ),
+            }),
     };
 }
 

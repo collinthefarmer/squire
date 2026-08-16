@@ -33,25 +33,49 @@
    It lives on a pseudo-element rather than the overlay's own background
    so its strength can transition, and pointer-events: none keeps it out
    of the tap path. Painted above the scene (the overlay sits over
-   sq-display) but beneath the positioned handles. */
+   sq-display) but beneath the positioned handles.
+
+   The lines are solid gradients cut into dashes by a mask: two dash
+   patterns, one per axis, intersected. Where they overlap the mask is
+   opaque, so each line shows through only in the stripes running along
+   it — the vertical lines are broken by the y pattern, the horizontal
+   ones by the x pattern, from a single pair of gradients.
+
+   The dash length is a division of the cell rather than a fixed number
+   of pixels, so a whole number of dashes spans every cell at every
+   GRID_SIZES stop and each intersection lands inside a dash. A fixed
+   length would drift out of phase with the lines and drop the corners —
+   exactly the points a snap is aiming at. */
 .controls-overlay::before {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
+    --grid-dash-period: calc(var(--grid-size, 120px) / var(--grid-dashes-per-cell, 8));
+    --grid-dash: calc(var(--grid-dash-period) / 2);
     background-image:
         linear-gradient(to right, var(--grid-line-color, rgba(255, 255, 255, 0.14)) 0 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid-line-color, rgba(255, 255, 255, 0.14)) 0 1px, transparent 1px);
     background-size: var(--grid-size, 120px) var(--grid-size, 120px);
+    mask-image:
+        repeating-linear-gradient(to bottom, #000 0 var(--grid-dash), transparent var(--grid-dash) var(--grid-dash-period)),
+        repeating-linear-gradient(to right, #000 0 var(--grid-dash), transparent var(--grid-dash) var(--grid-dash-period));
+    mask-composite: intersect;
     opacity: var(--grid-idle-opacity, 0.25);
     transition: opacity 140ms ease;
 }
 
-/* A grab anywhere on the stage brings the grid up to full strength — a
-   pure-CSS reaction to any handle reflecting data-manipulating onto its
-   host. The blue grab ring already says *what* is held; the grid says
-   *where* it will land. */
-.controls-overlay:has(sq-layer-handle[data-manipulating])::before {
+/* Full strength while the grid is in play: a grab held anywhere on the
+   stage (a pure-CSS reaction to a handle reflecting data-manipulating onto
+   its host), or a pulse the workspace lights when the grid itself changes
+   — resized or switched on. The blue grab ring already says *what* is
+   held; the grid says *where* it will land.
+
+   A grab that picks up scale or rotation reflects data-reshaping and drops
+   out of the selector: that grab no longer snaps, so the grid falls back
+   to idle rather than promising a landing it won't make. */
+.controls-overlay.highlighted::before,
+.controls-overlay:has(sq-layer-handle[data-manipulating]:not([data-reshaping]))::before {
     opacity: 1;
 }
 

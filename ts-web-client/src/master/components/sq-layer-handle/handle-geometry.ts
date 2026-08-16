@@ -25,6 +25,8 @@ export interface HandleRect {
 /** Aspect modes that fill the whole stage — no per-image handle (v1). */
 const FULL_BLEED = new Set(["cover", "contain", "fill"]);
 
+const DEG_TO_RAD = Math.PI / 180;
+
 /**
  * The handle rectangle for a layer, or null when a handle doesn't
  * apply: image-less layers, full-bleed layers, layers with a symbolic
@@ -66,11 +68,14 @@ function nearest(value: number, size: number): number {
  * keeps its size and only slides into alignment, and the corner that was
  * already closest to the grid is the one that clicks home.
  *
- * Corners are the *scaled* box corners (`centre ± naturalSize*scale/2`),
- * so the visible edge aligns at any zoom. They stay axis-aligned, though:
- * rotation is deliberately left out, matching the renderer's centre-based
- * transform, so a grab that simultaneously rotates never fights the snap.
+ * Corners are the *scaled, rotated* box corners — the renderer's own
+ * transform, applied about the centre — so the snap follows the edges on
+ * screen rather than an unturned box behind them. At a right angle that
+ * means the half-extents swap, so the two sides meeting the snapped
+ * corner come down flush on grid lines; at any other heading no side can
+ * align, and landing a corner on a node is what a translation can buy.
  *
+ * Rotation in degrees, clockwise from upright, matching the layer's own.
  * Returns integer display coordinates, matching the wire's contract.
  */
 export function snapToGrid(
@@ -78,18 +83,26 @@ export function snapToGrid(
     naturalSize: { width: number; height: number },
     size: number,
     scale: number,
+    rotation: number,
 ): { x: number; y: number } {
     const cx = topLeft.x + naturalSize.width / 2;
     const cy = topLeft.y + naturalSize.height / 2;
     const hx = (naturalSize.width * scale) / 2;
     const hy = (naturalSize.height * scale) / 2;
 
+    const radians = rotation * DEG_TO_RAD;
+    const cos = Math.cos(radians);
+    const sin = Math.sin(radians);
+
     const corners = [
-        { x: cx - hx, y: cy - hy },
-        { x: cx + hx, y: cy - hy },
-        { x: cx - hx, y: cy + hy },
-        { x: cx + hx, y: cy + hy },
-    ];
+        { x: -hx, y: -hy },
+        { x: hx, y: -hy },
+        { x: -hx, y: hy },
+        { x: hx, y: hy },
+    ].map((offset) => ({
+        x: cx + offset.x * cos - offset.y * sin,
+        y: cy + offset.x * sin + offset.y * cos,
+    }));
 
     let move = { dx: 0, dy: 0 };
     let shortest = Infinity;
@@ -129,8 +142,6 @@ export function snapAngle(degrees: number, step: number): number {
 // The dial drawn under a handle while it is being rotated: a ring big
 // enough to swallow the layer, ticked at every snap detent, all in the
 // ring's own centre-relative coordinates (origin at the layer's centre).
-
-const DEG_TO_RAD = Math.PI / 180;
 
 /** Minor / cardinal tick lengths as a fraction of the ring radius. */
 const MINOR_TICK = 0.08;

@@ -19,6 +19,9 @@ export {
     grabVars,
 } from "./gesture-styles";
 
+// Event-stream operators, composed onto a recognizer with .pipe()
+export { sustain } from "./operators";
+
 // Pointer streams
 export { pointers$ } from "./pointers";
 
