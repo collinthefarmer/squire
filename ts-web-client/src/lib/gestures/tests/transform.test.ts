@@ -13,7 +13,7 @@ import {
     matchesDirection,
     pairMetrics,
     pairDelta,
-} from "./transform";
+} from "../transform";
 
 describe("basic vector operations", () => {
     test("add", () => {

@@ -1,0 +1,89 @@
+/*
+ * The single source of truth for how the clients look.
+ *
+ * Custom properties inherit through shadow boundaries, so declaring them on
+ * :root reaches every component without any of them importing this file.
+ * Components name their own knobs (--panel-border, --gesture-drag-outline-color)
+ * and fall back to a token here; nothing below is ever restated as a literal
+ * inside a component stylesheet.
+ */
+
+:root {
+    /* Surfaces — stage is the projected output, base is the chrome behind it */
+    --surface-stage: #000;
+    --surface-base: #111;
+    --surface-panel: #17181c;
+    --surface-overlay: rgba(23, 24, 28, 0.95);
+    --surface-sunken: rgba(0, 0, 0, 0.3);
+    --surface-control: rgba(255, 255, 255, 0.04);
+    --surface-hatch: rgba(255, 255, 255, 0.03);
+
+    /* Borders */
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-default: rgba(255, 255, 255, 0.14);
+    --border-strong: rgba(255, 255, 255, 0.22);
+    --border-handle: rgba(255, 255, 255, 0.55);
+    --border-handle-ghost: rgba(255, 255, 255, 0.3);
+
+    /* Foreground */
+    --fg-default: rgba(255, 255, 255, 0.85);
+    --fg-muted: rgba(255, 255, 255, 0.6);
+    --fg-dim: rgba(255, 255, 255, 0.38);
+    --fg-stage: #fff;
+
+    /* Accent — one hue for every interactive signal: active, selected, focus,
+       and in-flight gesture. Alpha steps, not separate hues. */
+    --accent: #8fc7ff;
+    --accent-strong: rgba(143, 199, 255, 0.85);
+    --accent-muted: rgba(143, 199, 255, 0.75);
+    --accent-border: rgba(143, 199, 255, 0.5);
+    --accent-halo: rgba(143, 199, 255, 0.22);
+    --accent-wash: rgba(143, 199, 255, 0.1);
+
+    /* Status — hue carries meaning here, so these stay distinct from --accent */
+    --status-success: #50fa7b;
+    --status-error: #ff5555;
+    --status-warning: #ffb86c;
+    --status-info: #6272a4;
+    --status-alt: #bd93f9;
+
+    /* Spacing */
+    --space-2xs: 2px;
+    --space-xs: 4px;
+    --space-sm: 6px;
+    --space-md: 8px;
+    --space-lg: 12px;
+    --space-xl: 16px;
+    --space-2xl: 24px;
+    --space-3xl: 32px;
+
+    /* Radii */
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+
+    /* Type */
+    --font-ui: system-ui, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "Fira Code", monospace;
+    --text-xs: 11px;
+    --text-sm: 13px;
+    --text-md: 14px;
+    --text-lg: 15px;
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 120ms;
+    --dur-med: 160ms;
+    --dur-slow: 220ms;
+
+    /* Smallest comfortable pointer target (WCAG 2.5.5 AAA) */
+    --touch-target: 44px;
+
+    /* Elevation */
+    --shadow-dot: 0 0 8px rgba(0, 0, 0, 0.5);
+    --shadow-tab: -4px 0 14px rgba(0, 0, 0, 0.28);
+    --shadow-drawer: -12px 0 32px rgba(0, 0, 0, 0.35);
+    --shadow-panel: 0 8px 32px rgba(0, 0, 0, 0.6);
+    --shadow-stage-text: 0 2px 8px rgba(0, 0, 0, 0.8);
+}

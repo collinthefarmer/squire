@@ -12,10 +12,10 @@
 .panel {
     position: absolute;
     width: calc(280px * var(--panel-scale, 1));
-    background: rgba(22, 33, 62, 0.95);
-    border: 1px solid rgba(15, 52, 96, 0.8);
-    border-radius: 8px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    background: var(--panel-bg, var(--surface-overlay));
+    border: 1px solid var(--panel-border, var(--border-subtle));
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-panel);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -28,8 +28,8 @@
     overflow-x: auto;
     overflow-y: hidden;
     position: relative;
-    background: rgba(0, 0, 0, 0.3);
-    border-bottom: 1px solid rgba(15, 52, 96, 0.5);
+    background: var(--surface-sunken);
+    border-bottom: 1px solid var(--panel-border, var(--border-subtle));
     scroll-snap-type: x mandatory;
 }
 
@@ -39,8 +39,8 @@
 
 .reel-track {
     display: flex;
-    gap: calc(2px * var(--panel-scale, 1));
-    padding: calc(4px * var(--panel-scale, 1));
+    gap: calc(var(--space-2xs) * var(--panel-scale, 1));
+    padding: calc(var(--space-xs) * var(--panel-scale, 1));
     height: 100%;
     align-items: center;
 }
@@ -50,15 +50,15 @@
     width: calc(36px * var(--panel-scale, 1));
     flex-shrink: 0;
     object-fit: cover;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     opacity: 0.4;
-    transition: opacity 0.15s;
+    transition: opacity var(--dur-med);
     scroll-snap-align: center;
 }
 
 .reel-thumb.active {
     opacity: 1;
-    outline: 2px solid rgba(233, 69, 96, 0.9);
+    outline: 2px solid var(--accent);
     outline-offset: -1px;
 }
 
@@ -82,8 +82,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: calc(6px * var(--panel-scale, 1));
-    gap: calc(4px * var(--panel-scale, 1));
+    padding: calc(var(--space-sm) * var(--panel-scale, 1));
+    gap: calc(var(--space-xs) * var(--panel-scale, 1));
     box-sizing: border-box;
 }
 
@@ -91,11 +91,11 @@
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
 }
 
 .slide .name {
-    color: rgba(224, 224, 224, 0.6);
+    color: var(--fg-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -108,5 +108,5 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(224, 224, 224, 0.4);
+    color: var(--fg-dim);
 }

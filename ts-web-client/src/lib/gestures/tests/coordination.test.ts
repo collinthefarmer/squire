@@ -1,10 +1,10 @@
 import { test, expect, describe } from "bun:test";
 import { Subject } from "rxjs";
-import { gestures } from "./coordination";
-import { drag, type DragEvent } from "./recognizers/drag";
-import { grab, type GrabEvent } from "./recognizers/grab";
+import { gestures } from "../coordination";
+import { drag, type DragEvent } from "../recognizers/drag";
+import { grab, type GrabEvent } from "../recognizers/grab";
 import { fakePointer } from "./gesture-fixture";
-import type { PointerStream } from "./pointers";
+import type { PointerStream } from "../pointers";
 
 const tick = (ms = 5) => new Promise<void>((r) => setTimeout(r, ms));
 

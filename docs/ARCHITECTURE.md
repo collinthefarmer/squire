@@ -246,6 +246,7 @@ ts-web-client/
 │   │   ├── effects/             #   Effect chain, definitions, presets
 │   │   ├── scene/               #   Scene types
 │   │   ├── constants/           #   Display, drag, layer constants
+│   │   ├── styles/              #   theme.css (design tokens), base.css, display-vars
 │   │   ├── utils/               #   Logger, audio/geometry helpers
 │   │   └── test-utils/          #   Test factories
 │   ├── lib/gestures/            # Gesture recognition — pointer tracking, recognizers

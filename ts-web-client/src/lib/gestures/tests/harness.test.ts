@@ -1,12 +1,12 @@
 import { test, expect, describe } from "bun:test";
 import { Subject } from "rxjs";
-import { drag, type DragEvent } from "./recognizers/drag";
-import { pinch, type PinchEvent } from "./recognizers/pinch";
-import { tap, type TapEvent } from "./recognizers/tap";
-import { defineRecognizer, describe as describeGesture, type PointerFrame } from "./harness";
+import { drag, type DragEvent } from "../recognizers/drag";
+import { pinch, type PinchEvent } from "../recognizers/pinch";
+import { tap, type TapEvent } from "../recognizers/tap";
+import { defineRecognizer, describe as describeGesture, type PointerFrame } from "../harness";
 import { fakePointer, gestureOf } from "./gesture-fixture";
-import type { PointerStream } from "./pointers";
-import type { Recognition, Recognizer } from "./recognizers/recognizer";
+import type { PointerStream } from "../pointers";
+import type { Recognition, Recognizer } from "../recognizers/recognizer";
 
 function counter(): Recognizer<number> {
     return defineRecognizer(

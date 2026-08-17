@@ -1,10 +1,10 @@
 import { describe, test, expect } from "bun:test";
 import { Subject, EMPTY } from "rxjs";
-import { gather, emptyState, pointerLifecycle$ } from "./pointer-tracker";
-import type { InternalEvent } from "./pointer-tracker";
-import type { TrackedPointer } from "./pointer-tracker";
-import type { PointerStream, PointerSample, PointerEnd } from "./pointers";
-import type { Point } from "./transform";
+import { gather, emptyState, pointerLifecycle$ } from "../pointer-tracker";
+import type { InternalEvent } from "../pointer-tracker";
+import type { TrackedPointer } from "../pointer-tracker";
+import type { PointerStream, PointerSample, PointerEnd } from "../pointers";
+import type { Point } from "../transform";
 
 function makePointer(
     id: number,

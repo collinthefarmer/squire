@@ -7,7 +7,11 @@ import { when } from "lit-html/directives/when.js";
 
 import { BaseComponent } from "@components/base-component";
 import { PanelTransform, PANEL_TRANSFORM_CSS } from "@lib/panel-transform";
-import { drag, GESTURE_STYLES, onGesture, pinch, pinchVars, tap } from "@gestures";
+import { drag, onGesture, pinch, tap } from "@gestures";
+import {
+    GESTURE_FEEDBACK_STYLES,
+    pinchVars,
+} from "@shared/styles/gesture-feedback";
 import paletteCss from "./sq-palette.css" with { type: "text" };
 
 import type { ImageService } from "@services/image-service";
@@ -59,12 +63,18 @@ export class SqPalette extends BaseComponent {
     private browserRef = (el: Element | undefined): void => {
         if (!el) return;
         this.browserEl = el as HTMLDivElement;
-        this.browserEl.addEventListener("scroll", this.handleBrowserScroll, { passive: true });
+        this.browserEl.addEventListener("scroll", this.handleBrowserScroll, {
+            passive: true,
+        });
     };
 
     override connectedCallback(): void {
         super.connectedCallback();
-        this.adoptStyles(GESTURE_STYLES, paletteCss, PANEL_TRANSFORM_CSS);
+        this.adoptStyles(
+            GESTURE_FEEDBACK_STYLES,
+            paletteCss,
+            PANEL_TRANSFORM_CSS,
+        );
         this.update();
     }
 
@@ -82,17 +92,23 @@ export class SqPalette extends BaseComponent {
 
     private panelTemplate(): TemplateResult {
         return html`
-            <div class="panel panel-transform"
+            <div
+                class="panel panel-transform"
                 @pointerdown=${(e: PointerEvent) => e.stopPropagation()}
-                ${onGesture(pinch(), (e: PinchEvent) => this.handlePinch(e), pinchVars)}
-                ${onGesture(drag({ touches: 2 }), (e: DragEvent) => this.handleDrag(e))}
+                ${onGesture(
+                    pinch(),
+                    (e: PinchEvent) => this.handlePinch(e),
+                    pinchVars,
+                )}
+                ${onGesture(drag({ touches: 2 }), (e: DragEvent) =>
+                    this.handleDrag(e),
+                )}
                 style=${styleMap(this.transform.styles)}
             >
                 ${when(
                     this._images.length > 0,
                     () => html`
-                        ${this.reelTemplate()}
-                        ${this.browserTemplate()}
+                        ${this.reelTemplate()} ${this.browserTemplate()}
                     `,
                     () => html`<div class="empty">No images available</div>`,
                 )}
@@ -104,15 +120,24 @@ export class SqPalette extends BaseComponent {
         return html`
             <div class="reel" ${ref(this.reelRef)}>
                 <div class="reel-track">
-                    ${map(this._images, (img, i) => html`
-                        <img
-                            class=${classMap({ "reel-thumb": true, active: i === this.currentIndex })}
-                            src="${this._imageService!.resolveUrl(img.name, { width: THUMB_WIDTH })}"
-                            alt=${img.name}
-                            loading="lazy"
-                            ${onGesture(tap(), () => this.scrollToIndex(i))}
-                        />
-                    `)}
+                    ${map(
+                        this._images,
+                        (img, i) => html`
+                            <img
+                                class=${classMap({
+                                    "reel-thumb": true,
+                                    active: i === this.currentIndex,
+                                })}
+                                src="${this._imageService!.resolveUrl(
+                                    img.name,
+                                    { width: THUMB_WIDTH },
+                                )}"
+                                alt=${img.name}
+                                loading="lazy"
+                                ${onGesture(tap(), () => this.scrollToIndex(i))}
+                            />
+                        `,
+                    )}
                 </div>
             </div>
         `;
@@ -121,12 +146,24 @@ export class SqPalette extends BaseComponent {
     private browserTemplate(): TemplateResult {
         return html`
             <div class="browser" ${ref(this.browserRef)}>
-                ${map(this._images, (img, i) => html`
-                    <div class="slide" ${onGesture(tap(), () => this.selectImage(img, i))}>
-                        <img src="${this._imageService!.resolveUrl(img.name, { width: 480 })}" alt=${img.name} />
-                        <span class="name">${img.name}</span>
-                    </div>
-                `)}
+                ${map(
+                    this._images,
+                    (img, i) => html`
+                        <div
+                            class="slide"
+                            ${onGesture(tap(), () => this.selectImage(img, i))}
+                        >
+                            <img
+                                src="${this._imageService!.resolveUrl(
+                                    img.name,
+                                    { width: 480 },
+                                )}"
+                                alt=${img.name}
+                            />
+                            <span class="name">${img.name}</span>
+                        </div>
+                    `,
+                )}
             </div>
         `;
     }
@@ -134,7 +171,10 @@ export class SqPalette extends BaseComponent {
     private handleBrowserScroll = (): void => {
         if (!this.browserEl || !this.reelEl || this._images.length <= 1) return;
 
-        const index = Math.round(this.browserEl.scrollLeft / this.browserEl.clientWidth);
+        const index = Math.round(
+            this.browserEl.scrollLeft / this.browserEl.clientWidth,
+        );
+
         this.centerReelOn(index);
 
         if (index !== this.currentIndex) {
@@ -166,24 +206,35 @@ export class SqPalette extends BaseComponent {
     }
 
     private selectImage(image: ImageAsset, index: number): void {
-        this.dispatchEvent(new CustomEvent("image-select", {
-            detail: {
-                imageRef: image.name,
-                width: image.width,
-                height: image.height,
-                preview: this.measurePreview(index),
-            },
-            bubbles: true,
-            composed: true,
-        }));
+        this.dispatchEvent(
+            new CustomEvent("image-select", {
+                detail: {
+                    imageRef: image.name,
+                    width: image.width,
+                    height: image.height,
+                    preview: this.measurePreview(index),
+                },
+                bubbles: true,
+                composed: true,
+            }),
+        );
     }
 
-    private measurePreview(index: number): { cx: number; cy: number; size: number } | null {
-        const img = this.browserEl?.querySelectorAll<HTMLImageElement>(".slide img")[index];
+    private measurePreview(
+        index: number,
+    ): { cx: number; cy: number; size: number } | null {
+        const img =
+            this.browserEl?.querySelectorAll<HTMLImageElement>(".slide img")[
+                index
+            ];
         if (!img) return null;
 
         const rect = img.getBoundingClientRect();
-        return { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, size: rect.width };
+        return {
+            cx: rect.left + rect.width / 2,
+            cy: rect.top + rect.height / 2,
+            size: rect.width,
+        };
     }
 
     private scrollToIndex(index: number): void {
@@ -195,9 +246,11 @@ export class SqPalette extends BaseComponent {
     private handleBackdropTap = (e: PointerEvent): void => {
         e.stopPropagation();
 
-        this.dispatchEvent(new CustomEvent("dismiss", {
-            bubbles: true,
-            composed: true,
-        }));
+        this.dispatchEvent(
+            new CustomEvent("dismiss", {
+                bubbles: true,
+                composed: true,
+            }),
+        );
     };
 }

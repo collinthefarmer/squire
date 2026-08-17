@@ -58,7 +58,7 @@ const PULL_REFRESH_THRESHOLD = 60;
 const SCROLL_ITEMS = Array.from({ length: 40 }, (_, i) => ({
     id: i,
     label: `Item ${i + 1}`,
-    color: `hsl(${i * 9}, 50%, 25%)`,
+    color: `hsl(${i * 9} 18% 20%)`,
 }));
 
 export class GestureSandbox extends BaseComponent {
@@ -79,9 +79,9 @@ export class GestureSandbox extends BaseComponent {
     private moveCount = 0;
 
     private rects: SandboxRect[] = [
-        { id: "A", x: 20, y: 40, width: 100, height: 75, scale: 1, rotation: 0, color: "rgba(233, 69, 96, 0.5)" },
-        { id: "B", x: 150, y: 80, width: 80, height: 80, scale: 1, rotation: 0, color: "rgba(80, 250, 123, 0.5)" },
-        { id: "C", x: 60, y: 180, width: 110, height: 60, scale: 1, rotation: 0, color: "rgba(98, 114, 164, 0.5)" },
+        { id: "A", x: 20, y: 40, width: 100, height: 75, scale: 1, rotation: 0, color: "var(--accent-halo)" },
+        { id: "B", x: 150, y: 80, width: 80, height: 80, scale: 1, rotation: 0, color: "var(--surface-control)" },
+        { id: "C", x: 60, y: 180, width: 110, height: 60, scale: 1, rotation: 0, color: "var(--border-strong)" },
     ];
 
     private canvasRef = (el: Element | undefined): void => {

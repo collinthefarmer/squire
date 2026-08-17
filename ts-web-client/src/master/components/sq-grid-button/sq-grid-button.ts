@@ -2,14 +2,8 @@ import { html, type TemplateResult } from "lit-html";
 import { classMap } from "lit-html/directives/class-map.js";
 
 import { BaseComponent } from "@components/base-component";
-import {
-    GESTURE_STYLES,
-    onAffordance,
-    onGesture,
-    pinch,
-    pinchVars,
-    tap,
-} from "@gestures";
+import { onAffordance, onGesture, pinch, tap } from "@gestures";
+import { GESTURE_FEEDBACK_STYLES, pinchVars } from "@shared/styles/gesture-feedback";
 import { settingsService } from "@master/services";
 import { pinchedGridSize, steppedGridSize } from "./grid-sizing";
 import gridButtonCss from "./sq-grid-button.css" with { type: "text" };
@@ -24,7 +18,7 @@ export class SqGridButton extends BaseComponent {
 
     override connectedCallback(): void {
         super.connectedCallback();
-        this.adoptStyles(GESTURE_STYLES, gridButtonCss);
+        this.adoptStyles(GESTURE_FEEDBACK_STYLES, gridButtonCss);
 
         this.subscribe(settingsService.gridSnap$, (on) => {
             this.snapping = on;

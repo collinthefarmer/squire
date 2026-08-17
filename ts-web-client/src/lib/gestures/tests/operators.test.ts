@@ -1,10 +1,10 @@
 import { test, expect, describe } from "bun:test";
 import { Subject } from "rxjs";
-import { sustain } from "./operators";
-import { grab, type GrabEvent } from "./recognizers/grab";
+import { sustain } from "../operators";
+import { grab, type GrabEvent } from "../recognizers/grab";
 import { fakePointer, gestureOf } from "./gesture-fixture";
-import type { PointerStream } from "./pointers";
-import type { Recognition } from "./recognizers/recognizer";
+import type { PointerStream } from "../pointers";
+import type { Recognition } from "../recognizers/recognizer";
 
 type Frame = { timestamp: number; hot: boolean };
 

@@ -7,8 +7,11 @@ import { SqLayerHandle } from "./components/sq-layer-handle";
 import { SqGridButton } from "./components/sq-grid-button";
 import { SqSettingsPanel } from "./components/sq-settings-panel";
 import { SqWorkspace } from "./components/sq-workspace";
+import { applyDisplayVars } from "@shared/styles/display-vars";
 
 const logger = new Logger("Master");
+
+applyDisplayVars();
 
 customElements.define("sq-layer", SqLayer);
 customElements.define("sq-display", SqDisplay);

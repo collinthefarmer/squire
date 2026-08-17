@@ -1,0 +1,60 @@
+/*
+ * How an in-flight gesture looks.
+ *
+ * The gestures library writes `data-gesture` on the element it is recognizing
+ * on and sets the --gesture-* variables from the live event; everything here is
+ * the app's answer to those. Keep the attribute name in step with GESTURE_ATTR.
+ *
+ * Adopted per shadow root rather than declared globally: gesture targets sit
+ * inside component shadow DOM, which a document stylesheet cannot reach.
+ */
+
+[data-gesture],
+[data-gesture] * {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+[data-gesture] {
+    transition: none;
+    will-change: transform, filter;
+    filter: brightness(var(--gesture-active-brightness, 1.06));
+}
+
+[data-gesture="drag"] {
+    cursor: var(--gesture-drag-cursor, grabbing);
+    outline: var(--gesture-drag-outline-width, 2px) solid
+        var(--gesture-drag-outline-color, var(--accent));
+    outline-offset: var(--gesture-drag-outline-offset, 2px);
+}
+
+[data-gesture="pinch"] {
+    cursor: var(--gesture-pinch-cursor, nwse-resize);
+    outline: var(--gesture-pinch-outline-width, 2px) dashed
+        var(--gesture-pinch-outline-color, var(--accent));
+    outline-offset: calc(
+        var(--gesture-scale, 1) * var(--gesture-pinch-outline-offset, 6px)
+    );
+}
+
+[data-gesture="grab"] {
+    cursor: var(--gesture-grab-cursor, grabbing);
+    outline: var(--gesture-grab-outline-width, 2px) solid
+        var(--gesture-grab-outline-color, var(--accent));
+    outline-offset: calc(
+        var(--gesture-scale, 1) * var(--gesture-grab-outline-offset, 3px)
+    );
+    box-shadow: 0 0 0 var(--gesture-grab-halo-width, 6px)
+        var(--gesture-grab-halo-color, var(--accent-halo));
+}
+
+[data-gesture="tap"] {
+    filter: brightness(var(--gesture-tap-brightness, 1.15));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-gesture] {
+        transition: none;
+        transform: none;
+    }
+}

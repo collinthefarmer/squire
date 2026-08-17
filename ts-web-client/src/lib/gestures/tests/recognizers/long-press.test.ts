@@ -1,9 +1,9 @@
 import { test, expect, describe } from "bun:test";
 import { Subject } from "rxjs";
-import { longPress, type LongPressEvent } from "./long-press";
+import { longPress, type LongPressEvent } from "../../recognizers/long-press";
 import { fakePointer, gestureOf } from "../gesture-fixture";
-import type { PointerStream } from "../pointers";
-import type { Recognition } from "./recognizer";
+import type { PointerStream } from "../../pointers";
+import type { Recognition } from "../../recognizers/recognizer";
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

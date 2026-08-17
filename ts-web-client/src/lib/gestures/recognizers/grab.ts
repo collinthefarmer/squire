@@ -15,10 +15,21 @@ export type GrabEvent = {
     timestamp: number;
 };
 
+/**
+ * Two tiers of threshold. `threshold`/`scaleThreshold`/`rotationThreshold`
+ * decide whether a grab is happening at all; the `active*` pair decides whether
+ * an in-flight grab reports `scaling`/`rotating`. The second tier sits higher on
+ * purpose — hands are never perfectly still, and a consumer reading those flags
+ * wants deliberate reshaping, not the spread and twist that ride along with any
+ * two-finger drag.
+ */
 export type GrabConfig = {
+    touches?: number;
     threshold?: number;
     scaleThreshold?: number;
     rotationThreshold?: number;
+    activeScaleThreshold?: number;
+    activeRotationThreshold?: number;
     when?: () => boolean;
 };
 
@@ -26,9 +37,8 @@ const DEFAULT_THRESHOLD = 10;
 const DEFAULT_SCALE_THRESHOLD = 0.05;
 const DEFAULT_ROTATION_THRESHOLD = 0.1;
 
-const ROTATION_ACTIVE_EPSILON = 0.05;
-
-const SCALE_ACTIVE_EPSILON = 0.025;
+const DEFAULT_ACTIVE_SCALE_THRESHOLD = 0.08;
+const DEFAULT_ACTIVE_ROTATION_THRESHOLD = 0.12;
 
 type Transform = { translation: Point; scale: number; rotation: number };
 type Geometry = { center: Point; spread: number; angle: number };
@@ -79,14 +89,20 @@ function grabReducer(state: GrabState, frame: PointerFrame): GrabState {
 }
 
 export function grab(config?: GrabConfig): Recognizer<GrabEvent> {
+    const touches = config?.touches ?? 1;
     const threshold = config?.threshold ?? DEFAULT_THRESHOLD;
     const scaleThreshold = config?.scaleThreshold ?? DEFAULT_SCALE_THRESHOLD;
     const rotationThreshold =
         config?.rotationThreshold ?? DEFAULT_ROTATION_THRESHOLD;
 
+    const activeScaleThreshold =
+        config?.activeScaleThreshold ?? DEFAULT_ACTIVE_SCALE_THRESHOLD;
+    const activeRotationThreshold =
+        config?.activeRotationThreshold ?? DEFAULT_ACTIVE_ROTATION_THRESHOLD;
+
     return defineRecognizer(
         "grab",
-        1,
+        touches,
         ({ initial, pointers$ }) => {
             const start = geometry(initial.map((p) => p.start));
 
@@ -115,10 +131,10 @@ export function grab(config?: GrabConfig): Recognizer<GrabEvent> {
                         rotation: s.output.rotation,
                         rotating:
                             Math.abs(s.output.rotation - s.base.rotation) >
-                            ROTATION_ACTIVE_EPSILON,
+                            activeRotationThreshold,
                         scaling:
                             Math.abs(s.output.scale / s.base.scale - 1) >
-                            SCALE_ACTIVE_EPSILON,
+                            activeScaleThreshold,
                         timestamp: s.t,
                     }),
 

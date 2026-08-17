@@ -1,10 +1,10 @@
 :host {
     display: block;
-    width: 1920px;
-    height: 1080px;
+    width: var(--display-width);
+    height: var(--display-height);
     position: relative;
     overflow: hidden;
-    background: #000;
+    background: var(--surface-stage);
 }
 
 .clock {
@@ -12,8 +12,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    color: var(--fg-stage);
+    text-shadow: var(--shadow-stage-text);
     pointer-events: none;
     user-select: none;
 }

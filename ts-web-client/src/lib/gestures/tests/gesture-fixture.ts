@@ -1,7 +1,7 @@
 import { Subject, ReplaySubject, type Observable } from "rxjs";
-import type { PointerStream, PointerEnd, PointerSample } from "./pointers";
-import type { Recognition } from "./recognizers/recognizer";
-import type { Point } from "./transform";
+import type { PointerStream, PointerEnd, PointerSample } from "../pointers";
+import type { Recognition } from "../recognizers/recognizer";
+import type { Point } from "../transform";
 
 export function fakePointer(id: number, start: Point) {
     const move$ = new Subject<PointerSample>();

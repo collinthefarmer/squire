@@ -323,7 +323,25 @@ import componentCss from "./my-component.css" with { type: "text" };
 this.adoptStyles(STYLES);
 ```
 
-Use CSS custom properties for all visual values — never hardcode colors, spacing, or font sizes. The theme is the single source of truth for how things look. A component that hardcodes `color: #3a3a3a` will break the moment the theme changes.
+Use CSS custom properties for all visual values — never hardcode colors, spacing, or font sizes. A component that hardcodes `color: #3a3a3a` will break the moment the theme changes.
+
+**`src/shared/styles/theme.css` is the single source of truth for how things look.** It declares every primitive on `:root` — surfaces, borders, foregrounds, the accent ramp, status hues, spacing, radii, type, motion, elevation — and all three HTML entrypoints link it. Custom properties inherit through shadow boundaries, so a component reaches the theme without importing anything.
+
+A component may still name its own knob, but the knob's *fallback* must be a token, never a literal:
+
+```css
+/* yes — one place owns the value, the knob stays overridable */
+border: 1px solid var(--panel-border, var(--border-subtle));
+
+/* no — the literal is now a second source of truth */
+border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.08));
+```
+
+Three literals survive on purpose, and each is documented where it sits: `@gestures` keeps a last-resort accent because it ships standalone without the theme; `sq-workspace`'s mask gradient uses `#000` as an alpha stop rather than a colour; and the sandbox's `hsl()` generators encode item index and pointer id as hue, which is data, not styling.
+
+**One accent.** `--accent` covers every interactive signal — active, selected, focus ring, in-flight gesture — with alpha steps (`--accent-strong` … `--accent-wash`) rather than second hues. `--status-*` is separate because there hue carries meaning. Adding a second interactive blue is the drift this replaced.
+
+Display geometry is not a theme token: `applyDisplayVars()` forwards `DISPLAY.WIDTH`/`HEIGHT` from `@constants/display` to `--display-width`/`--display-height` at startup, so the dimensions are written down once, in TypeScript.
 
 **Shadow DOM vs Light DOM:** Shadow DOM isolates styles and structure — use it for reusable components (buttons, cards, sliders). Light DOM inherits the page's styles — use it for layout containers (page shells, grids) where isolation would fight the cascade.
 
@@ -379,6 +397,7 @@ ts-web-client/src/
 │   ├── effects/        #   Effect chain, definitions, presets
 │   ├── scene/          #   Scene types
 │   ├── constants/      #   Display, drag, layer constants
+│   ├── styles/         #   theme.css (design tokens), base.css, display-vars
 │   ├── utils/          #   Logger, audio helpers
 │   └── test-utils/     #   Test factories
 ├── lib/gestures/       # Pointer tracking, recognizers (drag, pinch)
@@ -389,7 +408,7 @@ ts-web-client/src/
 - Kebab-case files, PascalCase classes, camelCase functions
 - One component per file
 - Files under 500 lines
-- Co-locate tests: `foo.ts` → `foo.test.ts`
+- Co-locate tests: `foo.ts` → `foo.test.ts` — except in standalone `src/lib/` libraries, where tests and their fixtures live in a `tests/` folder mirroring the library's structure (`lib/gestures/recognizers/grab.ts` → `lib/gestures/tests/recognizers/grab.test.ts`)
 - Group imports: external → `@services`/`@components` → `@state`/`@events`/etc. → types (with `import type`)
 
 **A component that needs more than one file becomes a directory sub-module.** A single-file component stays flat (`components/sq-foo.ts`); the moment it grows a stylesheet, a pure-logic helper, or a test, move it into `components/sq-foo/` with an `index.ts` that re-exports its public surface. Consumers import the directory (`@components/sq-foo`), so the internal file layout stays private and can change freely. Keep intra-module imports relative (`./sq-foo.css`, `./foo-styles`); only the `index.ts` is the outward contract. Extract DOM-free logic (pure `state → CSS` projections, reducers) into its own file in the sub-module so it is testable without the component's `HTMLElement` base — `sq-layer/` (`sq-layer.ts`, `sq-layer.css`, `layer-styles.ts`, `layer-styles.test.ts`, `index.ts`) is the reference shape.

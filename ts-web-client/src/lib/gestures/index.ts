@@ -1,16 +1,8 @@
 export { gestures } from "./coordination";
 
-export { onGesture } from "./directive";
+export { onGesture, GESTURE_ATTR } from "./directive";
 
 export { onAffordance, AFFORDS_ATTR, AFFORDANCE_ACTIVE_ATTR } from "./affordance";
-
-export {
-    GESTURE_STYLES,
-    GESTURE_ATTR,
-    pinchVars,
-    dragVars,
-    grabVars,
-} from "./gesture-styles";
 
 export { sustain } from "./operators";
 

@@ -5,8 +5,14 @@ import { merge, type Observable, type Subscription } from "rxjs";
 import { finalize, ignoreElements, share, tap } from "rxjs/operators";
 import { gestures } from "./coordination";
 import { pointers$ } from "./pointers";
-import { GESTURE_ATTR } from "./gesture-styles";
 import type { GestureSource, Recognizer } from "./recognizers/recognizer";
+
+/**
+ * Carries the name of the gesture currently recognizing on an element, or is
+ * absent when none is. Styling it is the consumer's business — this library
+ * ships the signal, not a look.
+ */
+export const GESTURE_ATTR = "data-gesture";
 
 type ElementBinding = {
     source: GestureSource;

@@ -67,6 +67,7 @@ bun test
 - `@effects/*` — Effect chain and definitions
 - `@scene/*` — Scene types
 - `@constants/*` — Display, drag, layer constants
+- `@shared/styles/*` — Design tokens (`theme.css`), document reset (`base.css`)
 - `@utils/*` — Utilities (logger, audio helpers)
 - `@test-utils/*` — Test factories
 - `@lib/*` — Standalone, wiring-free libraries under `src/lib/` (e.g. `panel-transform`)
@@ -108,6 +109,7 @@ ts-web-client/
 │   │   ├── effects/        #   Effect chain, definitions, presets
 │   │   ├── scene/          #   Scene types
 │   │   ├── constants/      #   Display, drag, layer constants
+│   │   ├── styles/         #   theme.css (design tokens), base.css, display-vars
 │   │   ├── utils/          #   Logger, audio helpers
 │   │   └── test-utils/     #   Test factories
 │   ├── lib/gestures/       # Gesture recognition (pointer tracking, recognizers)

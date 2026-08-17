@@ -14,8 +14,8 @@
     position: absolute;
     box-sizing: border-box;
     border: var(--handle-border-width, 1px) solid
-        var(--handle-border-color, rgba(255, 255, 255, 0.55));
-    border-radius: 2px;
+        var(--handle-border-color, var(--border-handle));
+    border-radius: var(--radius-xs);
     touch-action: none;
     cursor: move;
 
@@ -26,7 +26,7 @@
 
 .outline.ghost {
     border-style: dashed;
-    border-color: var(--handle-ghost-border-color, rgba(255, 255, 255, 0.3));
+    border-color: var(--handle-ghost-border-color, var(--border-handle-ghost));
     opacity: var(--handle-ghost-opacity, 0.6);
     cursor: default;
 }
@@ -37,7 +37,7 @@
     transform: translate(-50%, -50%);
     overflow: visible;
     pointer-events: none;
-    animation: rot-guide-in 160ms ease-out;
+    animation: rot-guide-in var(--dur-med) ease-out;
 }
 
 :host([data-rotating]) .rot-guide {
@@ -55,27 +55,27 @@
 
 .rot-ring {
     fill: none;
-    stroke: var(--rot-ring-color, rgba(59, 158, 255, 0.22));
+    stroke: var(--rot-ring-color, var(--accent-halo));
     stroke-width: var(--rot-ring-width, 1.5);
 }
 
 .rot-tick {
-    stroke: var(--rot-tick-color, rgba(59, 158, 255, 0.5));
+    stroke: var(--rot-tick-color, var(--accent-border));
     stroke-width: var(--rot-tick-width, 1.5);
 }
 
 .rot-tick.cardinal {
-    stroke: var(--rot-tick-cardinal-color, rgba(59, 158, 255, 0.75));
+    stroke: var(--rot-tick-cardinal-color, var(--accent-muted));
     stroke-width: var(--rot-tick-cardinal-width, 2.5);
 }
 
 .rot-tick.active {
-    stroke: var(--rot-tick-active-color, #8fc7ff);
+    stroke: var(--rot-tick-active-color, var(--accent));
     stroke-width: var(--rot-tick-active-width, 3);
 }
 
 .rot-needle {
-    stroke: var(--rot-needle-color, rgba(143, 199, 255, 0.85));
+    stroke: var(--rot-needle-color, var(--accent-strong));
     stroke-width: var(--rot-needle-width, 2);
     stroke-linecap: round;
 }

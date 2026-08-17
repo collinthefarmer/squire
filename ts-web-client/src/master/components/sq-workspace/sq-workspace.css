@@ -2,7 +2,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: #111;
+    background: var(--surface-base);
     overflow: hidden;
 }
 
@@ -14,8 +14,8 @@
 
 .display-frame {
     position: absolute;
-    width: 1920px;
-    height: 1080px;
+    width: var(--display-width);
+    height: var(--display-height);
     transform-origin: 0 0;
 }
 
@@ -33,15 +33,15 @@
     --grid-dash-period: calc(var(--grid-size, 120px) / var(--grid-dashes-per-cell, 8));
     --grid-dash: calc(var(--grid-dash-period) / 2);
     background-image:
-        linear-gradient(to right, var(--grid-line-color, rgba(255, 255, 255, 0.14)) 0 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line-color, rgba(255, 255, 255, 0.14)) 0 1px, transparent 1px);
+        linear-gradient(to right, var(--grid-line-color, var(--border-default)) 0 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-color, var(--border-default)) 0 1px, transparent 1px);
     background-size: var(--grid-size, 120px) var(--grid-size, 120px);
     mask-image:
         repeating-linear-gradient(to bottom, #000 0 var(--grid-dash), transparent var(--grid-dash) var(--grid-dash-period)),
         repeating-linear-gradient(to right, #000 0 var(--grid-dash), transparent var(--grid-dash) var(--grid-dash-period));
     mask-composite: intersect;
     opacity: var(--grid-idle-opacity, 0.25);
-    transition: opacity 140ms ease;
+    transition: opacity var(--dur-med) ease;
 }
 
 .controls-overlay.highlighted::before,

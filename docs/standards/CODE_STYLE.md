@@ -110,6 +110,7 @@ this.logger.error("Failed to process event", { error, channel });
 - Use `bun test` with Bun's built-in runner
 - Import from `bun:test`
 - Co-locate tests: `foo.ts` → `foo.test.ts`
+- Exception — standalone libraries under `src/lib/`: tests live in a `tests/` folder mirroring the library's own directory structure (`lib/gestures/recognizers/grab.ts` → `lib/gestures/tests/recognizers/grab.test.ts`), along with any test-only fixtures. A library's source tree is its public shape; keeping tests out of it means the shipped surface reads as the API alone.
 - Test state helpers and reducers in isolation (pure functions)
 - Use shared test data factories: `make{Entity}(overrides?)` convention
 - Descriptive names: `test("should pause channel when audio.pause received")`

@@ -4,14 +4,8 @@ import { styleMap } from "lit-html/directives/style-map.js";
 
 import { BaseComponent } from "@components/base-component";
 import { DISPLAY } from "@constants/display";
-import {
-    grab,
-    longPress,
-    sustain,
-    GESTURE_STYLES,
-    grabVars,
-    onGesture,
-} from "@gestures";
+import { grab, longPress, sustain, onGesture } from "@gestures";
+import { GESTURE_FEEDBACK_STYLES, grabVars } from "@shared/styles/gesture-feedback";
 import { settingsService } from "@master/services";
 import {
     handleRect,
@@ -33,7 +27,7 @@ const MIN_SCALE = 0.1;
 const MAX_SCALE = 5.0;
 const RAD_TO_DEG = 180 / Math.PI;
 
-const SNAP_SETTLE_MS = 300;
+const SNAP_SETTLE_MS = 150;
 
 type ReshapingGrab = GrabEvent & { reshaping: boolean };
 
@@ -79,7 +73,7 @@ export class SqLayerHandle extends BaseComponent {
 
     override connectedCallback(): void {
         super.connectedCallback();
-        this.adoptStyles(handleCss, GESTURE_STYLES);
+        this.adoptStyles(handleCss, GESTURE_FEEDBACK_STYLES);
         this.update();
     }
 
@@ -116,7 +110,7 @@ export class SqLayerHandle extends BaseComponent {
                               e.stopPropagation()}
                           ${view.visible
                               ? onGesture(
-                                    grab().pipe(
+                                    grab({ touches: 2 }).pipe(
                                         sustain(
                                             "reshaping",
                                             (e) => e.scaling || e.rotating,
