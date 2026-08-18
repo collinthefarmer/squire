@@ -2,6 +2,7 @@ import { html, nothing, type TemplateResult } from "lit-html";
 import { map } from "lit-html/directives/map.js";
 import { repeat } from "lit-html/directives/repeat.js";
 import { styleMap } from "lit-html/directives/style-map.js";
+import { interval } from "rxjs";
 
 import { BaseComponent } from "@components/base-component";
 import { getRemainingTime, formatTime } from "@state/clock-state";
@@ -11,6 +12,8 @@ import displayCss from "./sq-display.css" with { type: "text" };
 import type { ClockState } from "@state/clock-state";
 import type { LayerService } from "@services/layer-service";
 import type { LayerId, ClockId } from "@types";
+
+const CLOCK_TICK_MS = 250;
 
 export class SqDisplay extends BaseComponent {
     private _layerService: LayerService | null = null;
@@ -35,7 +38,21 @@ export class SqDisplay extends BaseComponent {
     override connectedCallback(): void {
         super.connectedCallback();
         this.adoptStyles(displayCss);
+
+        // A running clock's remaining time changes with the wall clock, not with
+        // store events, so repaint on a cadence while any clock is counting.
+        this.subscribe(interval(CLOCK_TICK_MS), () => {
+            if (this.hasRunningClock()) this.update();
+        });
+
         this.update();
+    }
+
+    private hasRunningClock(): boolean {
+        for (const clock of this._clocks.values()) {
+            if (clock.running && clock.visible && !clock.completed) return true;
+        }
+        return false;
     }
 
     protected template(): TemplateResult {

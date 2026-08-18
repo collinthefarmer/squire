@@ -9,7 +9,7 @@ import { DISPLAY } from "@constants/display";
 import { GRID } from "@constants/grid";
 import { EventBuilder } from "@events/event-builder";
 import { fitScale } from "@utils/fit-scale";
-import { onGesture, tap } from "@gestures";
+import { onGesture, tap, longPress } from "@gestures";
 import {
     store,
     imageService,
@@ -24,8 +24,11 @@ import type {
     LayerTransformIntent,
     LayerVisibilityIntent,
 } from "../sq-layer-handle";
+import type { ClockAdjustIntent } from "../sq-clock-handle";
+import type { ClockDraft } from "../sq-clock-palette";
+import type { ClockState } from "@state/clock-state";
 import type { Point } from "@gestures";
-import type { ImageAsset, LayerId } from "@types";
+import type { ImageAsset, LayerId, ClockId } from "@types";
 
 const HIGHLIGHT_PULSE_MS = 900;
 
@@ -37,9 +40,11 @@ export class SqWorkspace extends BaseComponent {
     private displayEl: SqDisplay | null = null;
 
     private palettePosition: Point | null = null;
+    private clockPalettePosition: Point | null = null;
     private images: ImageAsset[] | null = null;
 
     private layerIds: LayerId[] = [];
+    private clocks: ClockState[] = [];
 
     private snapEnabled = true;
     private gridSize: number = GRID.SIZE;
@@ -72,6 +77,8 @@ export class SqWorkspace extends BaseComponent {
 
         this.subscribe(store.clocks$, (clocks) => {
             if (this.displayEl) this.displayEl.clocks = clocks;
+            this.clocks = [...clocks.values()];
+            this.update();
         });
 
         this.subscribe(layerService.layerIds$, (ids) => {
@@ -134,6 +141,9 @@ export class SqWorkspace extends BaseComponent {
                         ${onGesture(tap(), (e) =>
                             this.handleOverlayTap(e.position),
                         )}
+                        ${onGesture(longPress(), (e) =>
+                            this.handleOverlayLongPress(e.position),
+                        )}
                     >
                         ${repeat(
                             this.layerIds,
@@ -148,8 +158,21 @@ export class SqWorkspace extends BaseComponent {
                                         this.applyVisibility(id, e)}
                                 ></sq-layer-handle>`,
                         )}
+                        ${repeat(
+                            this.clocks,
+                            (clock) => clock.id,
+                            (clock) =>
+                                html`<sq-clock-handle
+                                    .clock=${clock}
+                                    @clock-adjust=${(e: Event) =>
+                                        this.applyClockAdjust(clock.id, e)}
+                                ></sq-clock-handle>`,
+                        )}
                         ${when(this.palettePosition, (pos) =>
                             this.paletteTemplate(pos),
+                        )}
+                        ${when(this.clockPalettePosition, (pos) =>
+                            this.clockPaletteTemplate(pos),
                         )}
                     </div>
                 </div>
@@ -172,9 +195,21 @@ export class SqWorkspace extends BaseComponent {
         `;
     }
 
+    private clockPaletteTemplate(position: Point): TemplateResult {
+        return html`
+            <sq-clock-palette
+                .position=${position}
+                .scale=${this.scale}
+                @clock-create=${this.handleClockCreate}
+                @dismiss=${this.handleDismiss}
+            ></sq-clock-palette>
+        `;
+    }
+
     private handleOverlayTap(clientPosition: Point): void {
-        if (this.palettePosition) {
+        if (this.palettePosition || this.clockPalettePosition) {
             this.palettePosition = null;
+            this.clockPalettePosition = null;
             this.update();
             return;
         }
@@ -187,6 +222,33 @@ export class SqWorkspace extends BaseComponent {
             this.fetchImages();
         }
     }
+
+    private handleOverlayLongPress(clientPosition: Point): void {
+        this.palettePosition = null;
+        this.clockPalettePosition = this.clientToDisplay(clientPosition);
+        this.update();
+    }
+
+    private handleClockCreate = (e: Event): void => {
+        const draft = (e as CustomEvent<ClockDraft>).detail;
+        const position = this.clockPalettePosition;
+        if (!position) return;
+
+        store.dispatch(
+            EventBuilder.clockCreate({
+                id: `clock-${Date.now()}`,
+                duration: draft.durationMs,
+                autoStart: draft.autoStart,
+                position: { x: position.x, y: position.y },
+                respectTimeScale: draft.respectTimeScale,
+                visibility: draft.visibility,
+                onComplete: draft.onComplete,
+            }),
+        );
+
+        this.clockPalettePosition = null;
+        this.update();
+    };
 
     private handleImageSelect = (e: Event): void => {
         const { imageRef, width, height, preview } = (
@@ -230,6 +292,7 @@ export class SqWorkspace extends BaseComponent {
 
     private handleDismiss = (): void => {
         this.palettePosition = null;
+        this.clockPalettePosition = null;
         this.update();
     };
 
@@ -241,6 +304,11 @@ export class SqWorkspace extends BaseComponent {
     private applyVisibility(layer: LayerId, e: Event): void {
         const { visible } = (e as CustomEvent<LayerVisibilityIntent>).detail;
         store.dispatch(EventBuilder.imageLayerConfig({ layer, visible }));
+    }
+
+    private applyClockAdjust(id: ClockId, e: Event): void {
+        const { delta } = (e as CustomEvent<ClockAdjustIntent>).detail;
+        store.dispatch(EventBuilder.clockAdjust({ id, delta }));
     }
 
     private computeScale(viewportW: number, viewportH: number): void {
