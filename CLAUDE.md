@@ -24,7 +24,7 @@ This project uses **Bun** as the runtime and package manager. No npm, yarn, Expr
 # Install all dependencies (run from root)
 bun install
 
-# Run both server and client simultaneously
+# Run the server, which also bundles and serves every registered client
 bun run serve
 
 # Server (in server/ directory)
@@ -33,9 +33,8 @@ bun run dev          # Development with hot reload
 bun run serve        # Production
 bun run type-check   # Type checking only
 
-# Client (in ts-web-client/ directory)
-cd ts-web-client
-bun run dev          # Start display client on port 3001
+# Client (in clients/ts-web-client/ directory)
+cd clients/ts-web-client
 bun run type-check   # Type checking only
 
 # Testing (either directory)
@@ -43,9 +42,10 @@ bun test
 ```
 
 **Quick Start:**
-1. Start server: `cd server && bun run dev` (port 3000)
-2. Start client: `cd ts-web-client && bun run dev` (port 3001)
-3. Open `http://localhost:3001` in browser
+1. Start the server: `bun run serve` (port 3000)
+2. Open `http://localhost:3000` (display), `/master` (DM controls), or `/sandbox` (gesture playground)
+
+The server bundles each client page with HMR unless `NODE_ENV=production`. Clients are registered in `server/src/client-apps.ts`: add an entry with the client's directory under `clients/` and its HTML pages to serve another client.
 
 ## Import Aliases
 
@@ -57,7 +57,7 @@ bun test
 - `@types` — Type definitions
 - `@schemas` — Zod validation schemas
 
-### Client (ts-web-client/tsconfig.json)
+### Client (clients/ts-web-client/tsconfig.json)
 
 - `@shared/*` — Everything shared by both clients (catch-all under `src/shared/`)
 - `@components/*` — Shared components (BaseComponent, sq-display, sq-layer)
@@ -96,10 +96,11 @@ server/
 │   ├── utils/          # Logger, state-helpers
 │   ├── types.ts        # All TypeScript types
 │   ├── schemas.ts      # All Zod schemas
+│   ├── client-apps.ts  # Registry of clients under clients/ and the pages they serve
 │   └── main.ts         # Entry point
 └── public/             # Static assets (audio/, images/)
 
-ts-web-client/
+clients/ts-web-client/
 ├── src/
 │   ├── shared/             # Code shared by both clients
 │   │   ├── components/     #   BaseComponent, sq-display, sq-layer
@@ -116,11 +117,7 @@ ts-web-client/
 │   ├── display/            # Display client (main.ts, index.html, services.ts, components/)
 │   ├── master/             # Master client (main.ts, index.html, services/, components/)
 │   └── sandbox/            # Dev playground for gestures
-├── server.ts               # Bun.serve dev/prod host for the three HTML entrypoints
 └── tsconfig.json
-
-scripts/
-└── serve.ts            # Runs both server and client concurrently
 ```
 
 ### Key Server Files
@@ -135,11 +132,11 @@ scripts/
 
 ### Key Client Files
 
-- `ts-web-client/src/shared/components/base-component.ts` — Web Component base class
-- `ts-web-client/src/shared/services/store.ts` — AppStore (reactive state container)
-- `ts-web-client/src/shared/services/connection-service.ts` — WebSocket with reconnection
-- `ts-web-client/src/shared/services/event-bus.ts` — Client-side pub/sub
-- `ts-web-client/src/shared/events/event-builder.ts` — Type-safe event construction
+- `clients/ts-web-client/src/shared/components/base-component.ts` — Web Component base class
+- `clients/ts-web-client/src/shared/services/store.ts` — AppStore (reactive state container)
+- `clients/ts-web-client/src/shared/services/connection-service.ts` — WebSocket with reconnection
+- `clients/ts-web-client/src/shared/services/event-bus.ts` — Client-side pub/sub
+- `clients/ts-web-client/src/shared/events/event-builder.ts` — Type-safe event construction
 
 ## Event Types
 

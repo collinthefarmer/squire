@@ -61,9 +61,9 @@ export type {
     FontAsset,
     ImageDimensions,
     ImageResizeOptions,
-} from "../../server/src/types";
+} from "../../../server/src/types";
 
-export { channelId, layerId, trackId, clockId, imageRef } from "../../server/src/types";
+export { channelId, layerId, trackId, clockId, imageRef } from "../../../server/src/types";
 
 export interface AudioChannelRenderState {
     id: string;

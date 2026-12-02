@@ -388,7 +388,7 @@ Once you know the shape:
 ## 9. Code Organization
 
 ```
-ts-web-client/src/
+clients/ts-web-client/src/
 ├── shared/             # Shared by both clients
 │   ├── components/     #   BaseComponent, sq-display, sq-layer
 │   ├── services/       #   EventBus, AppStore, ConnectionService, image/layer/sound/font/asset

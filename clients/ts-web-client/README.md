@@ -1,6 +1,6 @@
 # Squire Web Clients
 
-TypeScript web clients for the Squire D&D campaign app, built with vanilla Web Components, RxJS, and lit-html — no framework. Bun serves the TypeScript directly (see `server.ts`).
+TypeScript web clients for the Squire D&D campaign app, built with vanilla Web Components, RxJS, and lit-html — no framework. The Squire server bundles and serves its pages (registered in `server/src/client-apps.ts`).
 
 There are two clients plus a dev sandbox, all sharing one pool of code under `src/shared/`:
 
@@ -43,14 +43,13 @@ Components import the ready-made singletons from `@display/services` or `@master
 
 ## Development
 
-Run from this directory (or `bun run serve` at the repo root to start server + client together):
+Run `bun run serve` at the repo root to start the server, which serves this client. From this directory:
 
 ```bash
-bun run dev          # Serve all three entrypoints on port 3001
 bun run type-check   # tsc --noEmit
 bun run lint         # oxlint src/
 bun test             # Run the suite
 bun run check        # type-check + lint + test
 ```
 
-Open `http://localhost:3001` for the display, `/master` for the control surface, `/sandbox` for the gesture playground. The server is expected at `wss://<host>:3000/ws`.
+Open `http://localhost:3000` for the display, `/master` for the control surface, `/sandbox` for the gesture playground. The WebSocket is at `wss://<host>:3000/ws`.

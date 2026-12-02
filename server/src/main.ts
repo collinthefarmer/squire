@@ -15,6 +15,8 @@ import {
 } from "@core/events/replay-configs";
 import { Router } from "@core/http/router";
 import { registerRoutes } from "@core/http/routes";
+import { loadClientRoutes } from "@core/http/client-routes";
+import { CLIENT_APPS, CLIENTS_DIR } from "./client-apps";
 import type { EventStore } from "@core/events/event-store";
 import type { ClientRegistry } from "@core/transport/client-registry";
 import type { AudioService } from "@services/audio/audio-service";
@@ -52,6 +54,9 @@ async function main() {
     const router = new Router();
     registerRoutes(router);
 
+    const clientRoutes = await loadClientRoutes(CLIENT_APPS, CLIENTS_DIR);
+    logger.info(`Client pages: ${Object.keys(clientRoutes).join(", ")}`);
+
     const PORT = parseInt(process.env.PORT ?? "3000", 10);
     const startTime = Date.now();
 
@@ -71,6 +76,9 @@ async function main() {
                 key: Bun.file(keyPath),
             },
         }),
+
+        routes: clientRoutes,
+        development: process.env.NODE_ENV === "production" ? false : { hmr: true },
 
         async fetch(req, server) {
             const url = new URL(req.url);

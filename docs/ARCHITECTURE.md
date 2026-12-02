@@ -160,7 +160,7 @@ Convention: `apply{Domain}{Action}`. Pure functions, tested once, used by both c
 
 ### No Framework
 
-Both clients use vanilla Web Components (Custom Elements + Shadow DOM) with RxJS for state management. No React, no Vue, no build framework. Bun serves the TypeScript directly.
+Both clients use vanilla Web Components (Custom Elements + Shadow DOM) with RxJS for state management. No React, no Vue, no build framework. The server bundles each client's HTML entrypoints with Bun and serves them on its own port (see `server/src/client-apps.ts`).
 
 ### Component Pattern
 
@@ -225,7 +225,7 @@ server/
 │   │   ├── events/              #   EventBus + EventStore + replay configs
 │   │   ├── state/               #   StateStore
 │   │   ├── transport/           #   ClientRegistry, WebSocket handling
-│   │   └── http/                #   Static file serving, API routes
+│   │   └── http/                #   Static file serving, API routes, client page routes
 │   ├── services/                # Domain services
 │   │   ├── audio/               #   Audio playback state
 │   │   ├── image/               #   Image layer state
@@ -234,9 +234,10 @@ server/
 │   ├── utils/                   # Logger, state helpers
 │   ├── types.ts                 # All TypeScript types (discriminated unions)
 │   ├── schemas.ts               # All Zod schemas (runtime validation)
+│   ├── client-apps.ts           # Registry of clients under clients/ and the pages they serve
 │   └── main.ts                  # Entry point, DI registration
 
-ts-web-client/
+clients/ts-web-client/
 ├── src/
 │   ├── shared/                  # Code shared by both clients
 │   │   ├── components/          #   BaseComponent, sq-display, sq-layer render primitives
@@ -257,9 +258,6 @@ ts-web-client/
 │   │   ├── components/          #   Control panels (workspace, palette, settings, layer-handle)
 │   │   └── services/            #   Master-owned services (settings, panel-transform) + wiring
 │   └── sandbox/                 # Dev playground for gestures
-
-scripts/
-└── serve.ts                     # Runs server + client concurrently
 ```
 
 ---

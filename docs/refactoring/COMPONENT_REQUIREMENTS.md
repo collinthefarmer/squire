@@ -2,7 +2,7 @@
 
 A stable statement of what every web-client component must do, independent of how any one of them does it today. It exists to anchor a redesign: the concerns listed here are permanent, so a new component authoring model succeeds when it satisfies each one with less per-component code than the nine components carry now.
 
-Scope: the nine components under `ts-web-client/src/**/components/` that extend `BaseComponent`. Each requirement states the behavior, then the friction the current implementation pays for it — the friction is what a redesign should remove.
+Scope: the nine components under `clients/ts-web-client/src/**/components/` that extend `BaseComponent`. Each requirement states the behavior, then the friction the current implementation pays for it — the friction is what a redesign should remove.
 
 ## The component contract
 

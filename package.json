@@ -4,7 +4,7 @@
     "type": "module",
     "private": true,
     "scripts": {
-        "serve": "bun run scripts/serve.ts"
+        "serve": "cd server && bun run serve"
     },
     "devDependencies": {
         "@types/bun": "latest",

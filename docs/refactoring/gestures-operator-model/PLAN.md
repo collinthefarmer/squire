@@ -1,7 +1,7 @@
 # Gesture Library: Operator Model with Explicit Competition
 
 **Status:** Proposed
-**Scope:** `ts-web-client/src/lib/gestures/`
+**Scope:** `clients/ts-web-client/src/lib/gestures/`
 **Supersedes:** the coordination/harness design in `docs/GESTURE_RECOGNIZER_SPEC.txt`
 
 ## Goal
